@@ -18,7 +18,7 @@ def test_oauth_authorize():
         data = json.loads(resp.read().decode())
         print('Auth URL:', data.get('auth_url'))
         auth_url = data.get('auth_url', '')
-        assert 'redirect_uri=http://127.0.0.1:8000/api/auth/github/callback' in auth_url
+        assert 'redirect_uri=http://localhost:8000/api/auth/github/callback' in auth_url
         assert 'scope=repo,read:user,user:email' in auth_url
         print('Authorize check: PASSED')
 

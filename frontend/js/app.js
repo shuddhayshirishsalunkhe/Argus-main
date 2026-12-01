@@ -19,7 +19,7 @@ const App = {
   },
 
   async init() {
-    // 1. Process OAuth callback query parameter if returning from GitHub
+    // 1. Process OAuth callback query parameter if returning from GitHub or Google
     const urlParams = new URLSearchParams(window.location.search);
     const tokenParam = urlParams.get('token');
     const authError = urlParams.get('auth_error');
@@ -27,13 +27,19 @@ const App = {
       localStorage.setItem('argus_token', tokenParam);
       this.state.authToken = tokenParam;
       window.history.replaceState({}, document.title, window.location.pathname);
-      this.showToast('✓ Successfully signed in with GitHub!', 'success');
     } else if (authError) {
       window.history.replaceState({}, document.title, window.location.pathname);
-      this.showToast('GitHub OAuth issue. Please sign in again.', 'error');
+      const readableErr = authError === 'google_oauth_not_configured'
+        ? 'Google OAuth is not configured yet (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env).'
+        : `Authentication issue (${authError.replace(/_/g, ' ')}). Please sign in again.`;
+      this.showToast(readableErr, 'error');
     }
 
     await this.loadUserSession();
+    if (tokenParam && this.state.userSession) {
+      const providerName = this.state.userSession.provider || 'Account';
+      this.showToast(`✓ Successfully signed in with ${providerName}!`, 'success');
+    }
     this.setupEventListeners();
   },
 
@@ -245,7 +251,8 @@ const App = {
       if (buttonsGroup) buttonsGroup.remove();
       if (legacyAuthBtn && legacyAuthBtn.parentElement === container) legacyAuthBtn.remove();
 
-      const avatarUrl = u.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || u.login || 'User')}&background=0a2575&color=fff&rounded=true`;
+      const fallbackAvatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || u.login || 'User')}&background=0a2575&color=fff&rounded=true`;
+      const avatarUrl = u.avatar_url || fallbackAvatarUrl;
 
       if (!avatarEl) {
         avatarEl = document.createElement('img');
@@ -253,6 +260,11 @@ const App = {
         avatarEl.className = 'avatar-trigger w-10 h-10 rounded-full border-2 border-amber-400 shadow-sm cursor-pointer hover:border-[#0a2575] hover:scale-105 transition object-cover';
         container.insertBefore(avatarEl, container.firstChild);
       }
+      avatarEl.referrerPolicy = 'no-referrer';
+      avatarEl.setAttribute('referrerpolicy', 'no-referrer');
+      avatarEl.onerror = () => {
+        if (avatarEl.src !== fallbackAvatarUrl) avatarEl.src = fallbackAvatarUrl;
+      };
       avatarEl.src = avatarUrl;
       avatarEl.alt = `${u.provider || 'User'} Profile`;
       avatarEl.title = 'Click to view profile & options';

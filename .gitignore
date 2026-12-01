@@ -6,3 +6,6 @@ data/argus.db
 data/text_to_sql_sessions/
 *.db
 *.sqlite3
+venv/
+.venv/
+env/

@@ -190,10 +190,15 @@ async def github_oauth_redirect(request: Request):
     """
     Direct OAuth entry point: immediately redirects browser to GitHub OAuth authorization.
     """
-    client_id = os.environ.get("GITHUB_CLIENT_ID") or "Ov23liABOQ93ZUTcDSjg"
-    base_url = str(request.base_url).rstrip("/")
-    redirect_uri = os.environ.get("GITHUB_REDIRECT_URI") or f"{base_url}/api/auth/github/callback"
+    cfg = _resolve_github_oauth_config(request)
+    client_id = cfg["client_id"] or "Ov23liABOQ93ZUTcDSjg"
+    redirect_uri = cfg["redirect_uri"]
     scope = os.environ.get("GITHUB_OAUTH_SCOPE", "repo,read:user,user:email")
+    print(
+        f"[GitHub OAuth] /api/auth/github -> redirect_uri={redirect_uri} | "
+        f"base_url={cfg['base_url']} | client_id_configured={bool(cfg['client_id'])}",
+        flush=True,
+    )
     auth_url = (
         f"https://github.com/login/oauth/authorize?"
         f"client_id={client_id}&redirect_uri={redirect_uri}&scope={scope}"
@@ -205,13 +210,17 @@ async def github_oauth_redirect(request: Request):
 async def github_authorize(request: Request):
     """
     Returns GitHub OAuth authorization URL requesting full 'repo' scope for private repositories.
-    Dynamically infers redirect_uri from the current server host/scheme.
+    Dynamically infers redirect_uri from GITHUB_REDIRECT_URI or the current server host/scheme.
     """
-    client_id = os.environ.get("GITHUB_CLIENT_ID", "")
-    base_url = str(request.base_url).rstrip("/")
-    default_redirect = f"{base_url}/api/auth/github/callback"
-    redirect_uri = os.environ.get("GITHUB_REDIRECT_URI") or default_redirect
+    cfg = _resolve_github_oauth_config(request)
+    client_id = cfg["client_id"]
+    redirect_uri = cfg["redirect_uri"]
     scope = "repo,read:user,user:email"
+    print(
+        f"[GitHub OAuth] /api/auth/github/authorize -> redirect_uri={redirect_uri} | "
+        f"base_url={cfg['base_url']} | client_id_configured={bool(client_id)}",
+        flush=True,
+    )
     auth_url = (
         f"https://github.com/login/oauth/authorize?"
         f"client_id={client_id}&redirect_uri={redirect_uri}&scope={scope}"
@@ -233,10 +242,16 @@ async def github_oauth_callback_get(code: str, request: Request):
     exchanges for access token with 'repo' scope, saves session, and redirects to frontend.
     """
     import httpx
-    client_id = os.environ.get("GITHUB_CLIENT_ID", "")
-    client_secret = os.environ.get("GITHUB_CLIENT_SECRET", "")
-    base_url = str(request.base_url).rstrip("/")
-    redirect_uri = os.environ.get("GITHUB_REDIRECT_URI") or f"{base_url}/api/auth/github/callback"
+    cfg = _resolve_github_oauth_config(request)
+    client_id = cfg["client_id"]
+    client_secret = cfg["client_secret"]
+    base_url = cfg["base_url"]
+    redirect_uri = cfg["redirect_uri"]
+    print(
+        f"[GitHub OAuth] /api/auth/github/callback -> redirect_uri={redirect_uri} | "
+        f"has_code={bool(code)} | client_id_configured={bool(client_id)}",
+        flush=True,
+    )
 
     if not client_id or not client_secret:
         return RedirectResponse(url=f"{base_url}/?auth_error=oauth_not_configured")
@@ -282,26 +297,82 @@ async def github_oauth_callback_get(code: str, request: Request):
 
         # 302 Redirect to / passing the token in the URL for the frontend to catch
         response = RedirectResponse(url=f"/?token={session_token}", status_code=302)
-        is_secure = request.url.scheme == "https"
-        response.set_cookie(
-            key="session_token",
-            value=session_token,
-            httponly=True,
-            secure=is_secure,
-            samesite="lax",
-            max_age=30 * 24 * 3600,
-            path="/"
-        )
-        response.set_cookie(
-            key="github_token",
-            value=access_token,
-            httponly=True,
-            secure=is_secure,
-            samesite="lax",
-            max_age=30 * 24 * 3600,
-            path="/"
-        )
+        _apply_auth_cookies(response, request, session_token=session_token, user=user, github_token=access_token)
         return response
+
+
+def _is_https_request(request: Request) -> bool:
+    """Detects HTTPS directly or behind reverse proxies (e.g., Vercel x-forwarded-proto)."""
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    if forwarded_proto:
+        return forwarded_proto == "https"
+    return (request.url.scheme or "").lower() == "https"
+
+
+def _resolve_base_url(request: Request) -> str:
+    """Builds public base URL honoring x-forwarded-proto and x-forwarded-host headers."""
+    forwarded_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+    if forwarded_host:
+        scheme = "https" if _is_https_request(request) else (request.url.scheme or "http")
+        return f"{scheme}://{forwarded_host}".rstrip("/")
+
+    raw_base = str(request.base_url).rstrip("/")
+    if _is_https_request(request) and raw_base.startswith("http://"):
+        return "https://" + raw_base[len("http://"):]
+    return raw_base
+
+
+def _resolve_oauth_config(request: Request, prefix: str, callback_path: str) -> Dict[str, str]:
+    """Reads OAuth settings from .env / environment and builds exact redirect_uri."""
+    from dotenv import load_dotenv
+    load_dotenv(dotenv_path=config.BASE_DIR / ".env", override=False)
+
+    client_id = (os.environ.get(f"{prefix}_CLIENT_ID") or getattr(config, f"{prefix}_CLIENT_ID", "") or "").strip()
+    client_secret = (os.environ.get(f"{prefix}_CLIENT_SECRET") or getattr(config, f"{prefix}_CLIENT_SECRET", "") or "").strip()
+    base_url = _resolve_base_url(request)
+    env_redirect = (os.environ.get(f"{prefix}_REDIRECT_URI") or getattr(config, f"{prefix}_REDIRECT_URI", "") or "").strip()
+    redirect_uri = env_redirect or f"{base_url}{callback_path}"
+    return {
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "base_url": base_url,
+        "redirect_uri": redirect_uri,
+    }
+
+
+def _resolve_github_oauth_config(request: Request) -> Dict[str, str]:
+    """Reads GitHub OAuth settings from .env / environment and builds exact redirect_uri."""
+    return _resolve_oauth_config(request, "GITHUB", "/api/auth/github/callback")
+
+
+def _resolve_google_oauth_config(request: Request) -> Dict[str, str]:
+    """Reads Google OAuth settings from .env / environment and builds exact redirect_uri."""
+    return _resolve_oauth_config(request, "GOOGLE", "/api/auth/google/callback")
+
+
+def _should_use_secure_cookie(request: Request) -> bool:
+    """Returns False on localhost/127.0.0.1 HTTP, and True on HTTPS origins (including Vercel proxy)."""
+    forwarded_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip().split(":")[0].lower()
+    hostname = forwarded_host or (request.url.hostname or "").lower()
+    is_local = hostname in ("localhost", "127.0.0.1", "0.0.0.0", "::1")
+    return _is_https_request(request) and not is_local
+
+
+def _apply_auth_cookies(
+    response: RedirectResponse,
+    request: Request,
+    session_token: str,
+    user: Dict[str, Any],
+    github_token: Optional[str] = None,
+) -> None:
+    """Sets HTTP-only session cookies (DB-backed + stateless HMAC fallback) cleanly."""
+    is_secure = _should_use_secure_cookie(request)
+    cookie_opts = dict(httponly=True, secure=is_secure, samesite="lax", max_age=30 * 24 * 3600, path="/")
+    response.set_cookie(key="session_token", value=session_token, **cookie_opts)
+    signed_val = session_token if session_token.startswith("argus1.") else database.create_signed_session_token(user)
+    response.set_cookie(key=database.SIGNED_SESSION_COOKIE_NAME, value=signed_val, **cookie_opts)
+    if github_token:
+        response.set_cookie(key="github_token", value=github_token, **cookie_opts)
 
 
 @app.get("/api/auth/google")
@@ -310,93 +381,130 @@ async def google_oauth_redirect(request: Request):
     Direct Google OAuth2 entry point: redirects browser to Google's OAuth2 authorization URL.
     Requests openid, email, and profile scopes.
     """
-    client_id = os.environ.get("GOOGLE_CLIENT_ID", "")
-    base_url = str(request.base_url).rstrip("/")
-    redirect_uri = os.environ.get("GOOGLE_REDIRECT_URI") or f"{base_url}/api/auth/google/callback"
-    scope = "openid email profile"
-
     import urllib.parse
+    cfg = _resolve_google_oauth_config(request)
+    print(
+        f"[Google OAuth] /api/auth/google -> redirect_uri={cfg['redirect_uri']} | "
+        f"base_url={cfg['base_url']} | client_id_configured={bool(cfg['client_id'])}",
+        flush=True,
+    )
+
+    if not cfg["client_id"] or not cfg["client_secret"]:
+        print(
+            "[Google OAuth] ERROR: GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing.",
+            flush=True,
+        )
+        return RedirectResponse(url="/?auth_error=google_oauth_not_configured", status_code=302)
+
     params = {
-        "client_id": client_id,
-        "redirect_uri": redirect_uri,
+        "client_id": cfg["client_id"],
+        "redirect_uri": cfg["redirect_uri"],
         "response_type": "code",
-        "scope": scope,
+        "scope": "openid email profile",
         "access_type": "offline",
-        "prompt": "consent"
+        "prompt": "consent",
     }
     auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urllib.parse.urlencode(params)}"
     return RedirectResponse(url=auth_url, status_code=302)
 
 
 @app.get("/api/auth/google/callback")
-async def google_oauth_callback_get(code: str, request: Request):
+async def google_oauth_callback_get(
+    request: Request,
+    code: Optional[str] = None,
+    error: Optional[str] = None,
+    error_description: Optional[str] = None,
+):
     """
     Standard browser Google OAuth2 redirect handler: exchanges code for access token,
     retrieves user profile from Google userinfo API, persists session in SQLite,
     sets session_token cookie, and redirects to frontend with ?token={session_token}.
     """
     import httpx
-    client_id = os.environ.get("GOOGLE_CLIENT_ID", "")
-    client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "")
-    base_url = str(request.base_url).rstrip("/")
-    redirect_uri = os.environ.get("GOOGLE_REDIRECT_URI") or f"{base_url}/api/auth/google/callback"
+    import urllib.parse
 
-    if not client_id or not client_secret:
-        return RedirectResponse(url=f"{base_url}/?auth_error=google_oauth_not_configured")
+    cfg = _resolve_google_oauth_config(request)
+    print(
+        f"[Google OAuth] /api/auth/google/callback -> redirect_uri={cfg['redirect_uri']} | "
+        f"has_code={bool(code)} | error={error}",
+        flush=True,
+    )
 
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        token_res = await client.post(
-            "https://oauth2.googleapis.com/token",
-            data={
-                "client_id": client_id,
-                "client_secret": client_secret,
-                "code": code,
-                "grant_type": "authorization_code",
-                "redirect_uri": redirect_uri
-            }
+    if error or not code:
+        print(
+            f"[Google OAuth] Callback error from Google: error={error!r} description={error_description!r}",
+            flush=True,
         )
-        if token_res.status_code != 200:
-            return RedirectResponse(url=f"{base_url}/?auth_error=google_token_exchange_failed")
+        err_code = urllib.parse.quote(error or "google_code_missing")
+        return RedirectResponse(url=f"/?auth_error={err_code}", status_code=302)
 
-        token_data = token_res.json()
-        access_token = token_data.get("access_token")
-        if not access_token:
-            return RedirectResponse(url=f"{base_url}/?auth_error=google_token_missing")
+    if not cfg["client_id"] or not cfg["client_secret"]:
+        print("[Google OAuth] ERROR: Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET in callback.", flush=True)
+        return RedirectResponse(url="/?auth_error=google_oauth_not_configured", status_code=302)
 
-        user_res = await client.get(
-            "https://www.googleapis.com/oauth2/v2/userinfo",
-            headers={"Authorization": f"Bearer {access_token}"}
-        )
-        if user_res.status_code != 200:
-            return RedirectResponse(url=f"{base_url}/?auth_error=google_userinfo_failed")
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            token_res = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "client_id": cfg["client_id"],
+                    "client_secret": cfg["client_secret"],
+                    "code": code,
+                    "grant_type": "authorization_code",
+                    "redirect_uri": cfg["redirect_uri"],
+                },
+            )
+            if token_res.status_code != 200:
+                print(
+                    f"[Google OAuth] Token exchange failed ({token_res.status_code}): {token_res.text}",
+                    flush=True,
+                )
+                return RedirectResponse(url="/?auth_error=google_token_exchange_failed", status_code=302)
 
-        google_user = user_res.json()
-        email = google_user.get("email") or f"{google_user.get('id', 'user')}@google.user"
-        name = google_user.get("name") or google_user.get("given_name") or "Google User"
-        avatar_url = google_user.get("picture") or ""
+            token_data = token_res.json()
+            access_token = token_data.get("access_token")
+            if not access_token:
+                print(f"[Google OAuth] access_token missing in token response: {token_data}", flush=True)
+                return RedirectResponse(url="/?auth_error=google_token_missing", status_code=302)
 
-        user = database.authenticate_or_create_user(
-            email=email,
-            name=name,
-            provider="Google",
-            access_token=access_token,
-            oauth_scope="openid email profile",
-            avatar_url=avatar_url
-        )
-        session_token = user.get("token")
+            user_res = await client.get(
+                "https://www.googleapis.com/oauth2/v2/userinfo",
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+            if user_res.status_code != 200:
+                print(
+                    f"[Google OAuth] Userinfo fetch failed ({user_res.status_code}): {user_res.text}",
+                    flush=True,
+                )
+                return RedirectResponse(url="/?auth_error=google_userinfo_failed", status_code=302)
 
-        response = RedirectResponse(url=f"/?token={session_token}", status_code=302)
-        is_secure = request.url.scheme == "https"
-        response.set_cookie(
-            key="session_token",
-            value=session_token,
-            httponly=True,
-            secure=is_secure,
-            samesite="lax",
-            max_age=30 * 24 * 3600,
-            path="/"
-        )
-        return response
+            google_user = user_res.json()
+    except Exception as exc:
+        print(f"[Google OAuth] Network exception during Google OAuth exchange: {exc}", flush=True)
+        return RedirectResponse(url="/?auth_error=google_oauth_network_error", status_code=302)
+
+    email = google_user.get("email") or f"{google_user.get('id', 'user')}@google.user"
+    name = google_user.get("name") or google_user.get("given_name") or "Google User"
+    avatar_url = google_user.get("picture") or ""
+
+    user = database.authenticate_or_create_user(
+        email=email,
+        name=name,
+        provider="Google",
+        access_token=access_token,
+        oauth_scope="openid email profile",
+        avatar_url=avatar_url,
+    )
+    session_token = user.get("token")
+    print(
+        f"[Google OAuth] Authenticated Google user email={email} "
+        f"avatar_url_present={bool(avatar_url)} -> setting session cookie",
+        flush=True,
+    )
+
+    response = RedirectResponse(url=f"/?token={session_token}", status_code=302)
+    _apply_auth_cookies(response, request, session_token=session_token, user=user)
+    return response
 
 
 @app.post("/api/auth/github/callback")
@@ -406,10 +514,15 @@ async def github_oauth_callback(req: GitHubOAuthCallbackRequest, request: Reques
     retrieves user profile, and registers the session in SQLite.
     """
     import httpx
-    client_id = req.client_id or os.environ.get("GITHUB_CLIENT_ID", "")
-    client_secret = req.client_secret or os.environ.get("GITHUB_CLIENT_SECRET", "")
-    base_url = str(request.base_url).rstrip("/")
-    redirect_uri = os.environ.get("GITHUB_REDIRECT_URI") or f"{base_url}/api/auth/github/callback"
+    cfg = _resolve_github_oauth_config(request)
+    client_id = req.client_id or cfg["client_id"]
+    client_secret = req.client_secret or cfg["client_secret"]
+    redirect_uri = cfg["redirect_uri"]
+    print(
+        f"[GitHub OAuth] POST /api/auth/github/callback -> redirect_uri={redirect_uri} | "
+        f"client_id_configured={bool(client_id)}",
+        flush=True,
+    )
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         token_res = await client.post(
@@ -465,7 +578,7 @@ async def get_current_user_profile(request: Request, authorization: Optional[str
     If invalid/missing, returns 401 Unauthorized {"logged_in": False}.
     """
     github_token = request.cookies.get("github_token")
-    session_token = request.cookies.get("session_token")
+    session_token = request.cookies.get("session_token") or request.cookies.get(database.SIGNED_SESSION_COOKIE_NAME)
 
     if not github_token and not session_token and authorization:
         raw_auth = authorization.replace("Bearer ", "").strip()
@@ -474,9 +587,24 @@ async def get_current_user_profile(request: Request, authorization: Optional[str
         else:
             session_token = raw_auth
 
-    if not github_token and session_token:
+    user_record = None
+    if session_token:
         user_record = database.get_user_by_session(session_token)
-        if user_record and user_record.get("access_token"):
+    if not user_record:
+        signed_cookie = request.cookies.get(database.SIGNED_SESSION_COOKIE_NAME)
+        if signed_cookie and signed_cookie != session_token:
+            user_record = database.verify_signed_session_token(signed_cookie)
+    if user_record:
+        if user_record.get("provider", "GitHub") != "GitHub":
+            return {
+                "logged_in": True,
+                "avatar_url": user_record.get("avatar_url") or "",
+                "login": user_record.get("email", "").split("@")[0],
+                "name": user_record.get("name") or user_record.get("email", "").split("@")[0],
+                "email": user_record.get("email"),
+                "provider": user_record.get("provider", "Google"),
+            }
+        if not github_token and user_record.get("access_token"):
             github_token = user_record["access_token"]
 
     if not github_token and not session_token:
@@ -504,22 +632,22 @@ async def get_current_user_profile(request: Request, authorization: Optional[str
                         "logged_in": True,
                         "avatar_url": avatar_url,
                         "login": gh_user.get("login"),
-                        "name": gh_user.get("name")
+                        "name": gh_user.get("name"),
+                        "provider": "GitHub",
                     }
         except Exception:
             pass
 
     # Fallback: check SQLite database for stored user profile
-    if session_token:
-        user_record = database.get_user_by_session(session_token)
-        if user_record:
-            return {
-                "logged_in": True,
-                "avatar_url": user_record.get("avatar_url") or "",
-                "login": user_record.get("email", "").split("@")[0],
-                "name": user_record.get("name") or user_record.get("email", "").split("@")[0],
-                "provider": user_record.get("provider", "Google")
-            }
+    if user_record:
+        return {
+            "logged_in": True,
+            "avatar_url": user_record.get("avatar_url") or "",
+            "login": user_record.get("email", "").split("@")[0],
+            "name": user_record.get("name") or user_record.get("email", "").split("@")[0],
+            "email": user_record.get("email"),
+            "provider": user_record.get("provider", "Google"),
+        }
 
     return JSONResponse(
         status_code=401,
@@ -546,13 +674,17 @@ async def logout(request: Request, authorization: Optional[str] = Header(None)):
     """
     Terminates the active session in SQLite and clears HTTP-Only cookies.
     """
-    session_token = request.cookies.get("session_token")
+    session_token = request.cookies.get("session_token") or request.cookies.get(database.SIGNED_SESSION_COOKIE_NAME)
     if authorization:
         session_token = authorization.replace("Bearer ", "").strip()
     if session_token:
         database.terminate_session(session_token)
+    signed_cookie = request.cookies.get(database.SIGNED_SESSION_COOKIE_NAME)
+    if signed_cookie and signed_cookie != session_token:
+        database.terminate_session(signed_cookie)
     response = JSONResponse(content={"status": "logged_out"})
     response.delete_cookie(key="session_token", path="/")
+    response.delete_cookie(key=database.SIGNED_SESSION_COOKIE_NAME, path="/")
     response.delete_cookie(key="github_token", path="/")
     return response
 
@@ -566,13 +698,15 @@ async def get_user_repositories(request: Request, authorization: Optional[str] =
     Fetches the authenticated user's repositories (public and private) from GitHub.
     Uses the user's stored OAuth token with 'repo' scope from cookie or authorization header.
     """
-    token = get_user_github_token(authorization, request=request)
-    if not token and request.cookies.get("github_token"):
-        token = request.cookies.get("github_token")
+    token = request.cookies.get("github_token")
     if not token and authorization and authorization.startswith("Bearer "):
         raw_t = authorization.replace("Bearer ", "").strip()
         if raw_t.startswith(("ghp_", "gho_", "github_pat_")):
             token = raw_t
+    if not token:
+        auth_user = get_authenticated_user(request, authorization)
+        if auth_user and auth_user.get("provider", "GitHub") == "GitHub" and auth_user.get("access_token"):
+            token = auth_user["access_token"]
 
     if not token:
         raise HTTPException(

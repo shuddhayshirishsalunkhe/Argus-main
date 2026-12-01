@@ -250,7 +250,7 @@
         container.innerHTML = `
           <div class="flex items-center gap-2">
             <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
-              <img src="${avatarUrl}" alt="${u.name || 'User'}" class="w-7 h-7 rounded-full border border-amber-400 object-cover" />
+              <img src="${avatarUrl}" referrerpolicy="no-referrer" alt="${u.name || 'User'}" class="w-7 h-7 rounded-full border border-amber-400 object-cover" />
               <span class="hidden sm:inline text-xs font-bold text-[#071948]">${u.name || u.login || 'Account'}</span>
             </div>
             <button type="button" onclick="ArgusAuth.logout()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-50 bg-white border-2 border-amber-300 hover:border-rose-300 transition cursor-pointer">

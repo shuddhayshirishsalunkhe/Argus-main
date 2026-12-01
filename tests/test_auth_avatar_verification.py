@@ -24,9 +24,11 @@ def test_github_redirect():
     print('Redirect Location:', redirect_url)
     assert redirect_url is not None, "Expected redirect location header"
     assert 'https://github.com/login/oauth/authorize' in redirect_url
-    assert 'client_id=Ov23liABOQ93ZUTcDSjg' in redirect_url
+    from backend import config
+    expected_client_id = config.GITHUB_CLIENT_ID or 'Ov23liABOQ93ZUTcDSjg'
+    assert f'client_id={expected_client_id}' in redirect_url
     assert 'scope=repo,read:user,user:email' in redirect_url
-    assert 'redirect_uri=http://127.0.0.1:8000/api/auth/github/callback' in redirect_url
+    assert 'redirect_uri=http://localhost:8000/api/auth/github/callback' in redirect_url
     print('Direct OAuth Redirect: PASSED')
 
 def test_database_clean_and_schema():

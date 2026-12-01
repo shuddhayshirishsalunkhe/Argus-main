@@ -3,8 +3,13 @@ import re
 import json
 import asyncio
 from typing import Dict, Any, List, Optional
-from google import genai
+try:
+    from google import genai
+except ImportError:
+    genai = None  # type: ignore
 from backend import config
+
+_PLACEHOLDER_GEMINI_KEYS = {"", "your_gemini_api_key", "your_api_key", "none", "null", "changeme"}
 from text_to_sql.models import (
     DatabaseSchema,
     ColumnMappingAnalysis,
@@ -109,15 +114,16 @@ class TextToSqlEngine:
     """
 
     def __init__(self, api_key: Optional[str] = None, model: Optional[str] = None):
-        self.api_key = api_key or config.GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "")
+        raw_key = (api_key or config.GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "") or "").strip()
+        self.api_key = "" if raw_key.lower() in _PLACEHOLDER_GEMINI_KEYS else raw_key
         self.model = model or config.GEMINI_MODEL or "gemini-2.5-flash"
-        self._client: Optional[genai.Client] = None
+        self._client: Optional[Any] = None
 
-        if self.api_key:
+        if self.api_key and genai is not None:
             try:
                 self._client = genai.Client(api_key=self.api_key)
             except Exception as e:
-                print(f"[TextToSqlEngine] Warning: Could not initialize Gemini Client: {e}")
+                print(f"[TextToSqlEngine] Warning: Could not initialize Gemini Client: {e}. Running in autonomous mode.")
                 self._client = None
 
     @property

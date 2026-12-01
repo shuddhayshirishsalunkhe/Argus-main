@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "backend/app.py": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "excludeFiles": "{data/**,tests/**,sample_data/**,__pycache__/**,.pytest_cache/**,.git/**,test_*.py,vulnerable_app.py,verify_live_api.py}"
     }
   }
 }

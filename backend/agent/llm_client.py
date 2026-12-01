@@ -3,10 +3,15 @@ import json
 import re
 import asyncio
 from typing import Optional, Dict, Any, List
-from google import genai
+try:
+    from google import genai
+except ImportError:
+    genai = None  # type: ignore
 from backend.agent.resilience.retry import extract_and_repair_json, execute_with_retry
 from backend.agent.prompts import ENGINEERING_INTELLIGENCE_LAYER
 from backend import config
+
+_PLACEHOLDER_KEYS = {"", "your_gemini_api_key", "your_api_key", "none", "null", "changeme"}
 
 
 class LLMClient:
@@ -17,15 +22,16 @@ class LLMClient:
     """
 
     def __init__(self, api_key: Optional[str] = None, model: Optional[str] = None):
-        self.api_key = api_key or config.GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "")
+        raw_key = (api_key or config.GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "") or "").strip()
+        self.api_key = "" if raw_key.lower() in _PLACEHOLDER_KEYS else raw_key
         self.model = model or config.GEMINI_MODEL or "gemini-2.5-flash"
-        self._client: Optional[genai.Client] = None
-        
-        if self.api_key:
+        self._client: Optional[Any] = None
+
+        if self.api_key and genai is not None:
             try:
                 self._client = genai.Client(api_key=self.api_key)
             except Exception as e:
-                print(f"[LLMClient] Failed to initialize Gemini Client: {e}")
+                print(f"[LLMClient] Failed to initialize Gemini Client: {e}. Running in autonomous mode.")
                 self._client = None
 
     @property
