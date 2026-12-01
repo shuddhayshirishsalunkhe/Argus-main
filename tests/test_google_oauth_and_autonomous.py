@@ -358,5 +358,11 @@ def test_vercel_bundle_excludes_gitignore_requirements_and_cleanup():
     assert "uvicorn>=0.28.0" in reqs
     assert "uvicorn[standard]" not in reqs
 
+    import tomllib
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["tool"]["vercel"]["entrypoint"] == "backend.app:app"
+    expected_deps = [line.strip() for line in reqs.splitlines() if line.strip() and not line.strip().startswith("#")]
+    assert pyproject["project"]["dependencies"] == expected_deps
+
     assert not (root / "3.1.0").exists()
     assert not (root / "1079260.lua").exists()
