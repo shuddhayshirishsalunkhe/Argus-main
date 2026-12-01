@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Argus | Repository-Aware Sentinel{% endblock %}</title>
+  
+  <!-- Browser Favicon using Existing In-App Brand Logo -->
+  <link rel="icon" type="image/png" href="/static/img/logo.png" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sapphire: {
+              deep: '#061545',
+              DEFAULT: '#0a2575',
+              hover: '#0f349e',
+              light: '#2563eb'
+            },
+            golden: {
+              canvas: '#fcf4cf',
+              surface: '#fffdf2',
+              amber: '#f59e0b',
+              vibrant: '#facc15'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#fcf4cf] text-[#071948] min-h-screen flex flex-col font-sans selection:bg-[#0a2575] selection:text-white">
+
+  <!-- ==================== HEADER (LOGO, TOOLS DROPDOWN & AUTH) ==================== -->
+  <header class="w-full max-w-7xl mx-auto px-6 lg:px-12 pt-6 pb-4 flex items-center justify-between">
+    
+    <!-- Brand Anchor with Official Logo -->
+    <a href="/" class="flex items-center gap-3.5 no-underline group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a2575] rounded-2xl p-1 -m-1 transition-transform active:scale-95" aria-label="Argus Home Page">
+      <div class="h-12 w-12 rounded-full bg-white border-2 border-amber-400 p-0.5 shadow-md shadow-[#0a2575]/15 flex items-center justify-center group-hover:scale-105 transition-transform">
+        <img src="/static/img/logo.png" alt="Argus Logo" class="h-10 w-10 object-contain rounded-full" style="max-height: 48px;" />
+      </div>
+      <div>
+        <div class="font-extrabold text-2xl tracking-tight font-display text-[#071948]">ARGUS</div>
+        <div class="text-[12px] text-[#0a2575] font-bold -mt-0.5">Repository-Aware Sentinel</div>
+      </div>
+    </a>
+
+    <!-- Navigation & Tools Menu -->
+    <div class="flex items-center gap-3">
+      <!-- History Navigation Tab -->
+      <a id="nav-history-link" href="/history"
+         class="px-4 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer no-underline">
+        <svg class="w-4 h-4 text-[#0a2575]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>History</span>
+      </a>
+
+      <!-- Tools Dropdown Menu -->
+      <div class="relative" id="nav-tools-container">
+        <button id="tools-menu-btn" 
+                onclick="toggleAppToolsDropdown(event)" 
+                class="px-4 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer"
+                aria-expanded="false" 
+                aria-haspopup="true">
+          <svg class="w-4 h-4 text-[#0a2575]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          <span>Tools</span>
+          <svg id="tools-chevron-icon" class="w-3.5 h-3.5 text-[#0a2575] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Tools Dropdown Drawer -->
+        <div id="tools-menu-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border-2 border-amber-400 shadow-2xl p-2.5 z-50 space-y-1">
+          <a href="/" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-amber-50/80 transition group no-underline text-[#071948]">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 text-[#0a2575] group-hover:bg-[#0a2575] group-hover:text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold font-display text-[#071948] group-hover:text-[#0a2575] flex items-center gap-1.5">
+                <span>Code Reviewer</span>
+                <span class="text-[10px] font-mono font-semibold px-1.5 py-0.2 bg-amber-200/70 text-[#0a2575] rounded">Agentic</span>
+              </div>
+              <div class="text-[11px] text-[#0f2d72] font-medium leading-tight mt-0.5">Multi-stage security & blast radius code auditor</div>
+            </div>
+          </a>
+
+          <a href="/text-to-sql" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-amber-50/80 transition group no-underline text-[#071948]">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 text-[#0a2575] group-hover:bg-[#0a2575] group-hover:text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold font-display text-[#071948] group-hover:text-[#0a2575] flex items-center gap-1.5">
+                <span>Text-to-SQL Engine</span>
+                <span class="text-[10px] font-mono font-semibold px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded">Interactive</span>
+              </div>
+              <div class="text-[11px] text-[#0f2d72] font-medium leading-tight mt-0.5">Natural language query with clarification AI</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Auth Container -->
+      <div class="relative z-20" id="auth-repo-container">
+        <div id="auth-buttons-group" class="flex items-center gap-2">
+          <a id="auth-btn" href="/api/auth/github" aria-label="Sign in with GitHub" class="px-3.5 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer no-underline">
+            <svg class="w-4 h-4 fill-current text-[#071948]" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            <span class="hidden sm:inline">GitHub</span>
+          </a>
+          <a id="auth-google-btn" href="/api/auth/google" aria-label="Sign in with Google" class="px-3.5 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer no-underline">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span class="hidden sm:inline">Google</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- ==================== MAIN VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-6 lg:px-12 py-8 space-y-12">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FLOATING TOAST STACK -->
+  <div id="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- ==================== MANDATORY PERSONAL BRANDING STICKY FOOTER ==================== -->
+  <footer class="creator-footer" role="contentinfo">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#0a2575] animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-medium text-[#071948]">
+          Made by <strong class="font-bold text-[#0a2575] hover:underline cursor-default">Shuddhay Shirish Salunkhe</strong>
+        </span>
+      </div>
+      <div class="text-[12px] text-[#0f2d72] font-semibold">
+        Argus • Autonomous Code Security Shield
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleAppToolsDropdown(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('tools-menu-dropdown');
+      const btn = document.getElementById('tools-menu-btn');
+      const chevron = document.getElementById('tools-chevron-icon');
+      if (!menu) return;
+      
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('tools-menu-dropdown');
+      const btn = document.getElementById('tools-menu-btn');
+      if (menu && !menu.classList.contains('hidden')) {
+        if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          menu.classList.add('hidden');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          const chevron = document.getElementById('tools-chevron-icon');
+          if (chevron) chevron.classList.remove('rotate-180');
+        }
+      }
+    });
+
+    const ArgusAuth = {
+      user: null,
+      token: localStorage.getItem('argus_token') || null,
+      readyPromise: null,
+
+      getAuthHeaders() {
+        const headers = {};
+        const tok = this.token || localStorage.getItem('argus_token');
+        if (tok) headers['Authorization'] = `Bearer ${tok}`;
+        return headers;
+      },
+
+      isLoggedIn() {
+        return !!(this.user || this.token || localStorage.getItem('argus_token'));
+      },
+
+      async init() {
+        const params = new URLSearchParams(window.location.search);
+        const tokenParam = params.get('token');
+        if (tokenParam) {
+          localStorage.setItem('argus_token', tokenParam);
+          this.token = tokenParam;
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        try {
+          const res = await fetch('/api/user/me', {
+            headers: this.getAuthHeaders(),
+            credentials: 'same-origin'
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.logged_in) {
+              this.user = data;
+              this.renderLoggedInNav(data);
+              window.dispatchEvent(new CustomEvent('argus-auth-ready', { detail: { loggedIn: true, user: data } }));
+              return true;
+            }
+          }
+        } catch (e) {}
+
+        this.user = null;
+        window.dispatchEvent(new CustomEvent('argus-auth-ready', { detail: { loggedIn: false, user: null } }));
+        return false;
+      },
+
+      renderLoggedInNav(u) {
+        const container = document.getElementById('auth-repo-container');
+        if (!container) return;
+        const avatarUrl = u.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || u.login || 'User')}&background=0a2575&color=fff&rounded=true`;
+        container.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
+              <img src="${avatarUrl}" alt="${u.name || 'User'}" class="w-7 h-7 rounded-full border border-amber-400 object-cover" />
+              <span class="hidden sm:inline text-xs font-bold text-[#071948]">${u.name || u.login || 'Account'}</span>
+            </div>
+            <button type="button" onclick="ArgusAuth.logout()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-50 bg-white border-2 border-amber-300 hover:border-rose-300 transition cursor-pointer">
+              Sign out
+            </button>
+          </div>
+        `;
+      },
+
+      async logout() {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST', headers: this.getAuthHeaders(), credentials: 'same-origin' });
+        } catch (e) {}
+        this.user = null;
+        this.token = null;
+        localStorage.removeItem('argus_token');
+        window.location.reload();
+      }
+    };
+
+    window.ArgusAuth = ArgusAuth;
+    ArgusAuth.readyPromise = ArgusAuth.init();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+.env
+__pycache__/
+.pytest_cache/
+argus_history.db
+data/argus.db
+data/text_to_sql_sessions/
+*.db
+*.sqlite3

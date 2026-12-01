@@ -1,0 +1,191 @@
+rules:
+  - id: python-sqli-fstring-execute
+    languages: [python]
+    severity: ERROR
+    message: "Potential SQL Injection detected: string formatting used in database query execution without parameterization. Use query parameter bindings."
+    metadata:
+      cwe: "CWE-89"
+      confidence: "HIGH"
+      certainty: "98%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: $CURSOR.execute(f"...", ...)
+          - pattern: $CURSOR.execute("..." % (...), ...)
+          - pattern: $CURSOR.execute("...".format(...), ...)
+          - pattern: |
+              $QUERY = f"..."
+              ...
+              $CURSOR.execute($QUERY, ...)
+          - pattern: |
+              $QUERY = "..." % (...)
+              ...
+              $CURSOR.execute($QUERY, ...)
+          - pattern: |
+              $QUERY = "...".format(...)
+              ...
+              $CURSOR.execute($QUERY, ...)
+          - pattern: $DB.raw(f"...", ...)
+          - pattern: $DB.raw("..." % (...), ...)
+          - pattern: $DB.raw("...".format(...), ...)
+
+  - id: python-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "Potential Command Injection: subprocess execution with shell=True. Pass an argument list directly or avoid shell invocation."
+    metadata:
+      cwe: "CWE-78"
+      confidence: "HIGH"
+      certainty: "96%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.Popen(..., shell=True, ...)
+          - pattern: subprocess.run(..., shell=True, ...)
+          - pattern: subprocess.call(..., shell=True, ...)
+          - pattern: subprocess.check_output(..., shell=True, ...)
+          - pattern: os.system(...)
+          - pattern: os.popen(...)
+
+  - id: python-insecure-deserialization-pickle
+    languages: [python]
+    severity: ERROR
+    message: "Insecure Deserialization: pickle.loads deserializes untrusted bytes and can allow arbitrary remote code execution."
+    metadata:
+      cwe: "CWE-502"
+      confidence: "HIGH"
+      certainty: "99%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+          - pattern: _pickle.loads(...)
+          - pattern: yaml.load($DATA)
+
+  - id: python-weak-hash-md5
+    languages: [python]
+    severity: WARNING
+    message: "Weak Cryptographic Hash: MD5 or SHA1 are cryptographically broken and vulnerable to collision attacks. Use SHA256 or BLAKE2."
+    metadata:
+      cwe: "CWE-327"
+      confidence: "HIGH"
+      certainty: "95%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+
+  - id: python-jwt-unverified-decode
+    languages: [python]
+    severity: ERROR
+    message: "Authentication Bypass: JWT token decoded without cryptographic signature verification or with weak algorithm configurations."
+    metadata:
+      cwe: "CWE-287"
+      confidence: "HIGH"
+      certainty: "97%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: 'jwt.decode(..., verify=False, ...)'
+          - pattern: 'jwt.decode(..., options={"verify_signature": False}, ...)'
+
+  - id: javascript-sqli-template-literal
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Potential SQL Injection: unparameterized query using template literals. Use parameterized queries or prepared statements."
+    metadata:
+      cwe: "CWE-89"
+      confidence: "HIGH"
+      certainty: "96%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: '$DB.query(`...${...}...`, ...)'
+          - pattern: '$DB.execute(`...${...}...`, ...)'
+          - pattern: '$POOL.query(`...${...}...`, ...)'
+
+  - id: javascript-command-injection-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Command Injection: child_process.exec invokes shell interpreter. Use child_process.execFile or child_process.spawn."
+    metadata:
+      cwe: "CWE-78"
+      confidence: "HIGH"
+      certainty: "95%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: child_process.exec(...)
+          - pattern: 'exec(`...${...}...`, ...)'
+          - pattern: cp.exec(...)
+
+  - id: python-hardcoded-secret-credential
+    languages: [python]
+    severity: ERROR
+    message: "Exposed API Credential: sensitive API key or secret token hardcoded in source. Use environment variables via os.environ.get()."
+    metadata:
+      cwe: "CWE-798"
+      confidence: "HIGH"
+      certainty: "98%"
+      category: "security"
+    patterns:
+      - pattern: $VAR = "$STR"
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i)(.*secret.*|.*key.*|.*token.*|.*password.*|.*auth.*|.*credential.*|.*aws.*|.*stripe.*|.*api_key.*|.*bearer.*)
+      - metavariable-regex:
+          metavariable: $STR
+          regex: .{6,}
+
+  - id: python-dynamic-code-eval
+    languages: [python]
+    severity: ERROR
+    message: "Dynamic Code Execution: eval() or exec() executes unvalidated code string, enabling arbitrary Remote Code Execution (RCE)."
+    metadata:
+      cwe: "CWE-95"
+      confidence: "HIGH"
+      certainty: "99%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+          - pattern: compile(..., ..., ...)
+
+  - id: python-path-traversal-open
+    languages: [python]
+    severity: ERROR
+    message: "Path Traversal Vulnerability: dynamic path passed into open() or file sink without sanitization. Validate paths using secure_filename."
+    metadata:
+      cwe: "CWE-22"
+      confidence: "HIGH"
+      certainty: "95%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: open($PATH, ...)
+          - pattern: os.path.join(..., $PATH)
+      - pattern-not: open("...", ...)
+      - pattern-not: os.path.join("...", "...")
+
+  - id: python-command-injection-multiline
+    languages: [python]
+    severity: ERROR
+    message: "Command Injection: dynamic command variable executed via os.system or shell. Use shlex.split and shell=False."
+    metadata:
+      cwe: "CWE-78"
+      confidence: "HIGH"
+      certainty: "96%"
+      category: "security"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $CMD = f"..."
+              ...
+              os.system($CMD)
+          - pattern: |
+              $CMD = f"..."
+              ...
+              subprocess.run($CMD, shell=True, ...)

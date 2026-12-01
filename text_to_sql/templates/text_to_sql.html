@@ -1,0 +1,1653 @@
+{% extends "base.html" %}
+
+{% block title %}Text-to-SQL with Clarification Engine | Argus{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js for Dynamic Visualizations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-5xl mx-auto">
+
+  <!-- ==================== HERO HEADER ==================== -->
+  <section class="space-y-3 text-center max-w-3xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-200/70 border border-amber-400 text-xs font-mono font-bold text-[#0a2575]">
+      <span class="w-2 h-2 rounded-full bg-[#0a2575] animate-pulse"></span>
+      <span>INTERACTIVE SQL INTELLIGENCE &amp; DATA ENGINE</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-[#071948] font-display tracking-tight leading-tight">
+      Text-to-SQL with Clarification Engine
+    </h1>
+    <p class="text-sm sm:text-base text-[#0f2d72] font-medium leading-relaxed">
+      Convert natural language into precise, production-grade SQLite queries, execute them securely on your data, 
+      and dynamically visualize the answers. If an inquiry is ambiguous, the engine asks clarifying follow-ups instead of guessing.
+    </p>
+
+    <!-- ZERO-DATA LEAK SECURITY BANNER -->
+    <div class="p-3.5 rounded-2xl bg-white border-2 border-emerald-300 shadow-sm flex items-center justify-between gap-3 text-left">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-center shrink-0 text-emerald-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-[#071948] font-display">Row-Level Privacy Guarantee (Zero Data Exposure)</div>
+          <div class="text-[11px] text-[#0f2d72] font-medium">
+            Queries execute locally in your workspace. Only table names, column names, and data types are shared with the AI engine. Actual database row records are NEVER sent to the LLM.
+          </div>
+        </div>
+      </div>
+      <span class="text-[10px] font-mono font-bold px-2 py-1 bg-emerald-100 text-emerald-800 rounded-lg shrink-0">LOCAL EXECUTION</span>
+    </div>
+  </section>
+
+  <!-- ==================== 1. DATABASE UPLOAD & SCHEMA SECTION ==================== -->
+  <section class="p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200 pb-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-[#0a2575]"></span>
+        <h2 class="text-lg font-bold font-display text-[#071948]">1. Database &amp; Schema Source</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="load-sample-btn" onclick="TextToSqlApp.loadSampleDatabase()" class="action-subtle !py-1.5 !px-3 text-xs font-bold text-[#0a2575] border-[#0a2575]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Load E-Commerce Sample DB</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Tab Multi-Source Selector -->
+    <div class="flex flex-wrap gap-2 p-1.5 rounded-xl bg-amber-50/90 border border-amber-200" role="tablist" aria-label="Database Source Type">
+      <button id="tab-btn-upload" type="button" onclick="TextToSqlApp.switchSourceTab('upload')"
+              class="flex-1 min-w-[140px] py-2 px-3 rounded-lg text-xs font-bold font-display transition flex items-center justify-center gap-2 bg-[#0a2575] text-white shadow-sm cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span>Upload File</span>
+      </button>
+      <button id="tab-btn-postgres" type="button" onclick="TextToSqlApp.switchSourceTab('postgres')"
+              class="flex-1 min-w-[170px] py-2 px-3 rounded-lg text-xs font-bold font-display transition flex items-center justify-center gap-2 text-[#071948] hover:bg-amber-100 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        <span>PostgreSQL (Read-Only)</span>
+      </button>
+      <button id="tab-btn-github" type="button" onclick="TextToSqlApp.switchSourceTab('github')"
+              class="flex-1 min-w-[160px] py-2 px-3 rounded-lg text-xs font-bold font-display transition flex items-center justify-center gap-2 text-[#071948] hover:bg-amber-100 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+        <span>GitHub Repository</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: Upload File (SQLite / CSV / DDL) -->
+    <div id="tab-panel-upload">
+      <div id="dropzone-container" class="relative border-2 border-dashed border-amber-300 hover:border-[#0a2575] bg-amber-50/40 hover:bg-amber-50/80 rounded-2xl p-6 text-center transition cursor-pointer" onclick="document.getElementById('db-file-input').click()">
+        <input type="file" id="db-file-input" class="hidden" accept=".db,.sqlite,.sqlite3,.csv,.sql" onchange="TextToSqlApp.handleFileUpload(this.files[0])">
+        <div class="space-y-2 max-w-md mx-auto">
+          <div class="w-12 h-12 rounded-2xl bg-white border-2 border-amber-300 mx-auto flex items-center justify-center text-[#0a2575] shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+          </div>
+          <div class="text-sm font-bold text-[#071948]">
+            <span class="text-[#0a2575] hover:underline">Upload a Database File</span> (SQLite, CSV, or .SQL DDL)
+          </div>
+          <p class="text-xs text-[#0f2d72] font-medium">Supports .db, .sqlite, .sqlite3, .csv, or .sql schema files. CSVs are loaded into a local SQLite database for zero-exposure execution.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PostgreSQL (Read-Only) -->
+    <div id="tab-panel-postgres" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50/40 p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold font-display text-[#071948]">Connect PostgreSQL Database (Read-Only)</h3>
+          <p class="text-xs text-[#0f2d72] font-medium">Extracts ONLY schema metadata via SQLAlchemy <code class="font-mono bg-amber-100 px-1 rounded">inspect()</code>. Queries run strictly inside <code class="font-mono bg-amber-100 px-1 rounded">SET TRANSACTION READ ONLY</code>.</p>
+        </div>
+        <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">EPHEMERAL RAM SESSION</span>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
+        <div class="relative flex-1 flex items-center">
+          <svg class="w-4 h-4 text-[#0a2575] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <input type="password" id="pg-uri-input"
+                 placeholder="postgresql://user:pass@host:5432/dbname"
+                 class="w-full bg-white pl-10 pr-4 py-2.5 text-xs font-mono font-semibold text-[#071948] rounded-xl border-2 border-amber-300 focus:outline-none focus:border-[#0a2575]"
+                 onkeydown="if(event.key === 'Enter') TextToSqlApp.connectPostgres()">
+        </div>
+        <button id="pg-connect-btn" type="button" onclick="TextToSqlApp.connectPostgres()"
+                class="cta-dominant !py-2.5 px-5 shrink-0 text-xs flex items-center justify-center gap-1.5">
+          <span>Test &amp; Connect</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </button>
+      </div>
+      <div class="text-[11px] text-[#0f2d72] font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Credentials are held strictly in ephemeral backend memory—never written to disk, logs, or transmitted to Gemini.</span>
+      </div>
+    </div>
+
+    <!-- TAB 3: GitHub Repository -->
+    <div id="tab-panel-github" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50/40 p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold font-display text-[#071948]">Import Schema from GitHub Repository</h3>
+          <p class="text-xs text-[#0f2d72] font-medium">Paste a GitHub link to any public <code class="font-mono bg-amber-100 px-1 rounded">.csv</code>, <code class="font-mono bg-amber-100 px-1 rounded">.sqlite/.db</code>, or <code class="font-mono bg-amber-100 px-1 rounded">.sql</code> DDL file. Blob URLs are automatically converted to raw URLs.</p>
+        </div>
+        <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-blue-100 text-[#0a2575] border border-blue-300 shrink-0">AUTO BLOB → RAW</span>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
+        <div class="relative flex-1 flex items-center">
+          <svg class="w-4 h-4 text-[#0a2575] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <input type="url" id="github-url-input"
+                 placeholder="https://github.com/owner/repo/blob/main/schema.sql"
+                 class="w-full bg-white pl-10 pr-4 py-2.5 text-xs font-mono font-semibold text-[#071948] rounded-xl border-2 border-amber-300 focus:outline-none focus:border-[#0a2575]"
+                 onkeydown="if(event.key === 'Enter') TextToSqlApp.fetchGithubSchema()">
+        </div>
+        <button id="github-fetch-btn" type="button" onclick="TextToSqlApp.fetchGithubSchema()"
+                class="cta-dominant !py-2.5 px-5 shrink-0 text-xs flex items-center justify-center gap-1.5">
+          <span>Fetch Schema</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Schema Summary & Federated Privacy Controls -->
+    <div id="schema-viewer-container" class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#071948]">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-xs uppercase tracking-wider text-[#0a2575]">ACTIVE SCHEMA:</span>
+          <span id="active-db-name" class="font-mono font-bold px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-[#071948]">ecommerce_sample.db</span>
+          <span id="active-dialect-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">SQLite</span>
+          <span id="schema-stats-badge" class="font-mono text-[11px] text-[#0f2d72]">3 tables • 20 columns</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="ddl-toggle-btn" type="button" onclick="TextToSqlApp.toggleDdlView()" class="text-xs font-bold text-[#0a2575] hover:underline flex items-center gap-1 cursor-pointer">
+            <span id="ddl-toggle-label">View DDL Definition</span>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <span class="text-amber-300">|</span>
+          <button id="inspect-payload-btn" type="button" onclick="TextToSqlApp.toggleAiPayloadView()" class="text-xs font-bold text-emerald-800 hover:underline flex items-center gap-1 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <span id="ai-payload-toggle-label">Inspect AI Payload</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible DDL Code View -->
+      <pre id="ddl-code-block" class="hidden p-4 rounded-xl bg-[#061545] text-amber-200 text-xs font-mono overflow-x-auto leading-relaxed border border-[#0a2575]"></pre>
+
+      <!-- Collapsible Exact AI Payload Inspector -->
+      <div id="ai-payload-container" class="hidden rounded-xl bg-[#061545] border-2 border-emerald-400 p-4 space-y-2 shadow-inner">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-900/70 pb-2 text-[11px] font-mono">
+          <div class="flex items-center gap-2 text-emerald-300 font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>EXACT JSON SCHEMA PAYLOAD SENT TO GEMINI LLM</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-500/40 text-[10px]">ZERO ROW DATA • ZERO CREDENTIALS</span>
+        </div>
+        <pre id="ai-payload-code-block" class="text-emerald-200 text-[11px] font-mono overflow-x-auto max-h-64 leading-relaxed"></pre>
+      </div>
+
+      <!-- Federated Privacy Notice Banner -->
+      <div class="flex items-center justify-between text-[11px] text-[#0f2d72] bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-1.5">
+        <span class="font-medium">
+          <strong class="text-[#071948]">Selective Schema Sharing:</strong> Uncheck tables or sensitive columns (e.g., <code class="font-mono bg-white px-1 rounded border border-amber-200">email</code>, <code class="font-mono bg-white px-1 rounded border border-amber-200">phone</code>, <code class="font-mono bg-white px-1 rounded border border-amber-200">ssn</code>) to exclude them from the AI prompt.
+        </span>
+        <span id="shared-cols-counter" class="font-mono font-bold text-[#0a2575] shrink-0 ml-2">20 / 20 cols shared</span>
+      </div>
+
+      <!-- Interactive Table & Column Cards -->
+      <div id="tables-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+      <!-- ==================== AUTOMATIC DATASET OVERVIEW (PRE-ANALYSIS) ==================== -->
+      <div id="dataset-overview-container" class="mt-4 pt-4 border-t-2 border-amber-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            <h3 class="text-xs font-bold font-display text-[#071948] uppercase tracking-wider">Automatic Dataset Pre-Analysis</h3>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">INSTANT OVERVIEW</span>
+          </div>
+          <div id="overview-kpis" class="flex items-center gap-3 text-xs font-mono">
+            <span class="text-[#0f2d72] font-semibold"><strong id="kpi-total-tables" class="text-[#071948]">3</strong> Tables</span>
+            <span class="text-amber-400">•</span>
+            <span class="text-[#0f2d72] font-semibold"><strong id="kpi-total-rows" class="text-[#071948]">44</strong> Total Records</span>
+            <span class="text-amber-400">•</span>
+            <span class="text-[#0f2d72] font-semibold"><strong id="kpi-total-cols" class="text-[#071948]">20</strong> Columns</span>
+          </div>
+        </div>
+
+        <!-- Automated Insights Pills -->
+        <div id="overview-insights-container" class="flex flex-wrap gap-2 text-xs"></div>
+
+        <!-- 1 or 2 Default Visual Graphs Grid -->
+        <div id="overview-charts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="overview-chart-card-0" class="p-4 rounded-xl bg-amber-50/50 border border-amber-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 id="overview-chart-title-0" class="text-xs font-bold font-display text-[#071948]">Overview Chart 1</h4>
+              <span id="overview-chart-badge-0" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-200 text-[#0a2575] uppercase">PIE</span>
+            </div>
+            <p id="overview-chart-desc-0" class="text-[11px] text-[#0f2d72]"></p>
+            <div class="relative w-full h-48">
+              <canvas id="overview-chart-canvas-0"></canvas>
+            </div>
+          </div>
+
+          <div id="overview-chart-card-1" class="p-4 rounded-xl bg-amber-50/50 border border-amber-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 id="overview-chart-title-1" class="text-xs font-bold font-display text-[#071948]">Overview Chart 2</h4>
+              <span id="overview-chart-badge-1" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-200 text-[#0a2575] uppercase">BAR</span>
+            </div>
+            <p id="overview-chart-desc-1" class="text-[11px] text-[#0f2d72]"></p>
+            <div class="relative w-full h-48">
+              <canvas id="overview-chart-canvas-1"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. NATURAL LANGUAGE QUESTION INPUT ==================== -->
+  <section class="p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-4">
+    <div class="flex items-center gap-2.5 border-b border-amber-200 pb-3">
+      <span class="w-3 h-3 rounded-full bg-[#0a2575]"></span>
+      <h2 class="text-lg font-bold font-display text-[#071948]">2. Ask a Natural Language Question</h2>
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="space-y-1.5">
+      <div class="text-[11px] font-bold text-[#0a2575] uppercase tracking-wider">Try quick example queries:</div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button onclick="TextToSqlApp.setQuestion('Who is our best customer?')" class="px-2.5 py-1 rounded-lg bg-amber-100/80 hover:bg-amber-200 border border-amber-300 font-medium text-[#071948] transition flex items-center gap-1">
+          <span class="text-amber-800 font-bold">Ambiguous:</span> "Who is our best customer?"
+        </button>
+        <button onclick="TextToSqlApp.setQuestion('What is our revenue?')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-300 font-medium text-[#071948] transition flex items-center gap-1">
+          <span class="text-[#0a2575] font-bold">Semantic Mapping:</span> "What is our revenue?"
+        </button>
+        <button onclick="TextToSqlApp.setQuestion('How fast is a Ferrari sports car?')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 font-medium text-rose-950 transition flex items-center gap-1">
+          <span class="text-rose-800 font-bold">Irrelevant Guardrail:</span> "How fast is a Ferrari sports car?"
+        </button>
+        <button onclick="TextToSqlApp.setQuestion('Show top products by rating')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 font-medium text-[#071948] transition flex items-center gap-1">
+          <span class="text-emerald-800 font-bold">Bar Chart:</span> "Show top products by rating"
+        </button>
+        <button onclick="TextToSqlApp.setQuestion('What is our total revenue from completed orders?')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 font-medium text-[#071948] transition flex items-center gap-1">
+          <span class="text-emerald-800 font-bold">Metric Card:</span> "What is our total revenue from completed orders?"
+        </button>
+      </div>
+    </div>
+
+    <!-- The Question Input Box -->
+    <div class="space-y-2">
+      <div class="relative flex flex-col sm:flex-row items-stretch gap-2.5 p-2 rounded-2xl bg-amber-50/60 border-2 border-amber-300 focus-within:border-[#0a2575] focus-within:bg-white shadow-inner transition">
+        <div class="relative flex-1 flex items-center">
+          <svg class="w-5 h-5 text-[#0a2575] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+          </svg>
+          <input type="text" id="nl-question-input" 
+                 placeholder="Type your question (e.g. 'Who is our best customer?' or 'What is our total revenue?')..." 
+                 class="w-full bg-transparent pl-11 pr-4 py-3 text-sm text-[#071948] font-semibold placeholder-amber-800/60 font-sans focus:outline-none"
+                 onkeydown="if(event.key === 'Enter') TextToSqlApp.submitQuestion()">
+        </div>
+        <button id="generate-sql-btn" onclick="TextToSqlApp.submitQuestion()" 
+                class="cta-dominant px-7 py-3 shrink-0 text-sm flex items-center justify-center gap-2">
+          <span>Analyze &amp; Execute</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== IRRELEVANT QUESTION GUARDRAIL CARD ==================== -->
+  <section id="irrelevant-question-card" class="hidden p-6 rounded-2xl bg-rose-50 border-2 border-rose-400 shadow-lg space-y-3 animate-fade-in">
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <div class="space-y-1.5 flex-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-900 border border-rose-300 uppercase">IRRELEVANCY GUARDRAIL</span>
+          <span class="text-xs text-rose-800 font-semibold">Query Out of Scope</span>
+        </div>
+        <h3 class="text-base font-extrabold font-display text-rose-950">This question is not valid or irrelevant to the uploaded database.</h3>
+        <p id="irrelevant-explanation-text" class="text-xs text-rose-800 font-medium leading-relaxed">
+          The question has no relation to the tables or columns found in the active database schema.
+        </p>
+        <div class="pt-1 flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-bold text-rose-900">Try asking:</span>
+          <button onclick="TextToSqlApp.setQuestion('Show top products by rating')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-900 font-medium text-xs hover:bg-rose-100 transition shadow-sm">
+            "Show top products by rating"
+          </button>
+          <button onclick="TextToSqlApp.setQuestion('Who is our best customer?')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-900 font-medium text-xs hover:bg-rose-100 transition shadow-sm">
+            "Who is our best customer?"
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CLARIFICATION ENGINE DIALOGUE ==================== -->
+  <section id="clarification-section" class="hidden p-6 rounded-2xl bg-amber-50 border-2 border-amber-400 shadow-lg space-y-4 animate-fade-in">
+    <div class="flex items-start gap-3">
+      <div id="clarification-icon-box" class="w-10 h-10 rounded-2xl bg-amber-400 text-[#071948] flex items-center justify-center shrink-0 shadow-md">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span id="clarification-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-200 text-[#0a2575] border border-amber-400 uppercase">AMBIGUITY DETECTED</span>
+          <span id="clarification-tag" class="text-xs text-[#0f2d72] font-semibold">Clarification Required</span>
+        </div>
+        <h3 id="clarification-question-text" class="text-lg font-bold font-display text-[#071948]"></h3>
+        <p id="clarification-reason-text" class="text-xs text-[#0f2d72] font-medium leading-relaxed"></p>
+      </div>
+    </div>
+
+    <!-- Clarification Clickable Options -->
+    <div class="space-y-2 pt-2">
+      <div id="clarification-options-header" class="text-xs font-mono font-bold text-[#0a2575] uppercase tracking-wider">SELECT A DEFINITION TO RESOLVE AMBIGUITY:</div>
+      <div id="clarification-options-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+
+    <!-- Custom Clarification Input -->
+    <div class="pt-3 border-t border-amber-200/80 flex items-center gap-2">
+      <input type="text" id="custom-clarification-input" 
+             placeholder="Or type a custom resolution (e.g. 'Use customers.total_spend')..." 
+             class="flex-1 px-3.5 py-2 text-xs font-semibold text-[#071948] bg-white rounded-xl border border-amber-300 focus:outline-none focus:border-[#0a2575]"
+             onkeydown="if(event.key === 'Enter') TextToSqlApp.resolveCustomClarification()">
+      <button onclick="TextToSqlApp.resolveCustomClarification()" class="action-subtle !py-2 !px-4 text-xs font-bold text-[#0a2575] border-[#0a2575]">
+        Apply Custom
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. SQL QUERY DISPLAY CODE BLOCK ==================== -->
+  <section id="query-display-section" class="hidden p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-4">
+    <div class="flex items-center justify-between border-b border-amber-200 pb-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+        <h2 class="text-lg font-bold font-display text-[#071948]">3. Generated SQL Query</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sql-dialect-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">SQLite Dialect</span>
+        <button id="copy-sql-btn" onclick="TextToSqlApp.copySql()" class="action-subtle !py-1 !px-3 text-xs font-bold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span id="copy-btn-text">Copy SQL</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- The Dedicated Syntax-Highlighted Code Block -->
+    <div class="relative rounded-2xl bg-[#061545] border-2 border-[#0a2575] shadow-xl p-5 overflow-hidden">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-blue-900/60 text-xs text-amber-200/70 font-mono">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span>SQL QUERY (READ-ONLY)</span>
+        </div>
+        <span id="iteration-badge" class="font-bold text-amber-400">v1.0 • Original Query</span>
+      </div>
+      <pre class="font-mono text-xs sm:text-sm text-amber-100 overflow-x-auto leading-relaxed select-all"><code id="sql-code-display"></code></pre>
+    </div>
+
+    <!-- History Save Status / Sign-In Prompt -->
+    <div id="sql-history-status-bar" class="hidden rounded-xl border px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
+
+    <!-- Explanation Card -->
+    <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-200 text-[#0a2575] flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div class="space-y-0.5">
+        <div class="text-xs font-mono font-bold text-[#0a2575] uppercase tracking-wider">QUERY LOGIC EXPLANATION:</div>
+        <p id="sql-explanation-text" class="text-xs text-[#071948] font-medium leading-relaxed"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. EXECUTED RESULTS & DYNAMIC VISUALIZATIONS ==================== -->
+  <section id="results-and-vis-section" class="hidden space-y-6">
+
+    <!-- A. SINGLE METRIC CARD (When result is a single scalar number) -->
+    <div id="metric-card-container" class="hidden p-7 rounded-2xl bg-white border-2 border-amber-400 shadow-lg text-center space-y-2">
+      <div class="flex items-center justify-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span id="metric-card-label" class="text-xs font-mono font-bold text-[#0a2575] uppercase tracking-widest">TOTAL VALUE</span>
+      </div>
+      <div id="metric-card-value" class="text-5xl sm:text-6xl font-extrabold font-mono text-[#061545] tracking-tight">--</div>
+      <div id="metric-card-meta" class="text-xs text-[#0f2d72] font-semibold pt-1">Calculated directly from database</div>
+    </div>
+
+    <!-- B. DYNAMIC CHART CONTAINER (Chart.js Bar, Line, or Pie) -->
+    <div id="chart-card-container" class="hidden p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0a2575]"></span>
+            <h3 id="chart-title-text" class="text-base font-bold font-display text-[#071948]">Data Visualization</h3>
+          </div>
+          <p id="chart-reason-text" class="text-xs text-[#0f2d72] font-medium mt-0.5"></p>
+        </div>
+        <span id="chart-type-pill" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-[#0a2575] border border-amber-300 uppercase">BAR CHART</span>
+      </div>
+
+      <!-- Canvas for Chart.js -->
+      <div class="relative w-full h-72 sm:h-84">
+        <canvas id="data-chart-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- C. NON-CHART APPLICABILITY NOTICE (Displayed when chart is not suitable) -->
+    <div id="no-chart-notice" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-[#0f2d72] font-semibold flex items-center gap-2">
+      <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span id="no-chart-reason">Data displayed as table (Visualization not applicable).</span>
+    </div>
+
+    <!-- D. CLEAN, SCROLLABLE EXECUTED DATA TABLE -->
+    <div id="table-results-container" class="p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-4">
+      <div class="flex items-center justify-between border-b border-amber-200 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-[#0a2575]"></span>
+          <h3 class="text-base font-bold font-display text-[#071948]">Executed Result Rows</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="table-row-count-badge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-[#071948]">0 rows</span>
+          <span id="table-exec-time-badge" class="text-xs font-mono text-[#0f2d72] font-semibold">0 ms</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Table -->
+      <div class="w-full overflow-x-auto max-h-96 rounded-xl border border-amber-200 bg-amber-50/30">
+        <table class="w-full text-left text-xs text-[#071948] border-collapse" id="results-table">
+          <thead id="results-table-head" class="bg-amber-100/90 text-[#0a2575] font-mono text-[11px] uppercase tracking-wider sticky top-0 shadow-sm border-b-2 border-amber-300"></thead>
+          <tbody id="results-table-body" class="divide-y divide-amber-200/60 font-sans"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== 6. ITERATIVE PROMPTING SECTION ==================== -->
+  <section id="refinement-section" class="hidden p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-4">
+    <div class="flex items-center justify-between border-b border-amber-200 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#0a2575]"></span>
+        <h3 class="text-sm font-bold font-display text-[#071948]">Iterative Query Refinement</h3>
+      </div>
+      <span class="text-[11px] text-[#0f2d72] font-semibold">Modify or fine-tune this SQL</span>
+    </div>
+
+    <!-- Quick Follow-up Chips -->
+    <div class="flex flex-wrap gap-2 text-xs">
+      <button onclick="TextToSqlApp.setRefinement('Order it by date descending instead')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#071948] font-medium transition text-[11px]">
+        + "Order it by date descending instead"
+      </button>
+      <button onclick="TextToSqlApp.setRefinement('Limit to 5 results')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#071948] font-medium transition text-[11px]">
+        + "Limit to 5 results"
+      </button>
+      <button onclick="TextToSqlApp.setRefinement('Filter only active status')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#071948] font-medium transition text-[11px]">
+        + "Filter only active status"
+      </button>
+    </div>
+
+    <!-- Refinement Input Box -->
+    <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
+      <div class="relative flex-1 flex items-center">
+        <svg class="w-4 h-4 text-[#0a2575] absolute left-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+        <input type="text" id="refine-query-input" 
+               placeholder="Type follow-up refinement (e.g. 'Order it by date descending instead' or 'Add limit 5')..." 
+               class="w-full bg-amber-50/70 focus:bg-white pl-9 pr-3 py-2.5 text-xs font-semibold text-[#071948] rounded-xl border border-amber-300 focus:outline-none focus:border-[#0a2575]"
+               onkeydown="if(event.key === 'Enter') TextToSqlApp.submitRefinement()">
+      </div>
+      <button id="refine-sql-btn" onclick="TextToSqlApp.submitRefinement()" 
+              class="cta-dominant !py-2.5 px-6 shrink-0 text-xs flex items-center justify-center gap-1.5">
+        <span>Refine &amp; Re-Execute</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </button>
+    </div>
+
+    <!-- Refinement Trail Log -->
+    <div id="refinement-history-container" class="space-y-1.5 pt-1"></div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/**
+ * TextToSqlApp: Client-side engine management, state handling,
+ * schema rendering, dynamic Chart.js graphing, and query execution display.
+ */
+const TextToSqlApp = {
+  currentSchema: null,
+  selectionState: {},
+  activeSourceTab: 'upload',
+  currentQuestion: "",
+  currentSql: "",
+  currentVersion: 1,
+  history: [],
+  chartInstance: null,
+  overviewChartInstances: [],
+
+  init() {
+    this.loadSampleDatabase();
+  },
+
+  switchSourceTab(tabName) {
+    this.activeSourceTab = tabName;
+    const tabs = ['upload', 'postgres', 'github'];
+    tabs.forEach(t => {
+      const btn = document.getElementById(`tab-btn-${t}`);
+      const panel = document.getElementById(`tab-panel-${t}`);
+      if (!btn || !panel) return;
+      if (t === tabName) {
+        panel.classList.remove('hidden');
+        btn.className = "flex-1 min-w-[140px] py-2 px-3 rounded-lg text-xs font-bold font-display transition flex items-center justify-center gap-2 bg-[#0a2575] text-white shadow-sm cursor-pointer";
+      } else {
+        panel.classList.add('hidden');
+        btn.className = "flex-1 min-w-[140px] py-2 px-3 rounded-lg text-xs font-bold font-display transition flex items-center justify-center gap-2 text-[#071948] hover:bg-amber-100 cursor-pointer";
+      }
+    });
+  },
+
+  resetWorkspaceForNewSchema() {
+    this.currentQuestion = "";
+    this.currentSql = "";
+    this.currentVersion = 1;
+    this.history = [];
+    ['irrelevant-question-card', 'clarification-section', 'query-display-section', 'results-and-vis-section', 'refinement-section'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+  },
+
+  async loadSampleDatabase() {
+    try {
+      const resp = await fetch('/text-to-sql/api/sample-schema');
+      const data = await resp.json();
+      this.resetWorkspaceForNewSchema();
+      this.currentSchema = data;
+      this.initSelectionState(data);
+      this.renderSchema(data);
+      this.showToast("Loaded E-Commerce Sample Database (3 tables, 20 columns)", "success");
+    } catch (e) {
+      console.error("Failed to load sample database:", e);
+      this.showToast("Error loading sample database", "error");
+    }
+  },
+
+  async handleFileUpload(file) {
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const btn = document.getElementById('load-sample-btn');
+    if (btn) btn.disabled = true;
+
+    try {
+      this.showToast(`Loading ${file.name} (strictly schema metadata sent to AI)...`, "info");
+      const resp = await fetch('/text-to-sql/api/upload-schema', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        throw new Error(err.detail || "Upload failed");
+      }
+
+      const schema = await resp.json();
+      this.resetWorkspaceForNewSchema();
+      this.currentSchema = schema;
+      this.initSelectionState(schema);
+      this.renderSchema(schema);
+      this.showToast(`Schema extracted: ${schema.table_count} table(s), ${schema.column_count} column(s). Ready for live queries.`, "success");
+    } catch (err) {
+      console.error("Upload error:", err);
+      this.showToast(`Upload failed: ${err.message}`, "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+
+  async connectPostgres() {
+    const uriInput = document.getElementById('pg-uri-input');
+    const connectionUri = (uriInput ? uriInput.value : "").trim();
+    if (!connectionUri) {
+      this.showToast("Please enter a PostgreSQL connection URI.", "error");
+      return;
+    }
+
+    const btn = document.getElementById('pg-connect-btn');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin mr-1">↻</span> Connecting...`;
+
+    try {
+      this.showToast("Testing read-only PostgreSQL connection & extracting schema metadata...", "info");
+      const resp = await fetch('/text-to-sql/api/connect-postgres', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connection_uri: connectionUri })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "PostgreSQL connection failed");
+      }
+
+      const schema = await resp.json();
+      this.resetWorkspaceForNewSchema();
+      this.currentSchema = schema;
+      this.initSelectionState(schema);
+      this.renderSchema(schema);
+      this.showToast(`Connected (Read-Only): ${schema.table_count} PostgreSQL table(s), ${schema.column_count} column(s).`, "success");
+    } catch (err) {
+      console.error("PostgreSQL connection error:", err);
+      this.showToast(`PostgreSQL Error: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  },
+
+  async fetchGithubSchema() {
+    const urlInput = document.getElementById('github-url-input');
+    const githubUrl = (urlInput ? urlInput.value : "").trim();
+    if (!githubUrl) {
+      this.showToast("Please enter a GitHub file URL (.csv, .sqlite, .db, or .sql).", "error");
+      return;
+    }
+
+    const btn = document.getElementById('github-fetch-btn');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin mr-1">↻</span> Fetching...`;
+
+    try {
+      this.showToast("Converting GitHub URL & extracting schema metadata...", "info");
+      const resp = await fetch('/text-to-sql/api/github-schema', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ github_url: githubUrl })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "GitHub fetch failed");
+      }
+
+      const schema = await resp.json();
+      this.resetWorkspaceForNewSchema();
+      this.currentSchema = schema;
+      this.initSelectionState(schema);
+      this.renderSchema(schema);
+      this.showToast(`GitHub Schema Loaded: ${schema.table_count} table(s), ${schema.column_count} column(s).`, "success");
+    } catch (err) {
+      console.error("GitHub fetch error:", err);
+      this.showToast(`GitHub Error: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  },
+
+  initSelectionState(schema) {
+    this.selectionState = {};
+    (schema.tables || []).forEach(table => {
+      this.selectionState[table.name] = new Set((table.columns || []).map(c => c.name));
+    });
+  },
+
+  toggleTableSelection(tableName, isChecked) {
+    if (!this.currentSchema) return;
+    const table = (this.currentSchema.tables || []).find(t => t.name === tableName);
+    if (!table) return;
+
+    if (isChecked) {
+      this.selectionState[tableName] = new Set(table.columns.map(c => c.name));
+    } else {
+      this.selectionState[tableName] = new Set();
+    }
+
+    // Sync individual column checkboxes in UI
+    const card = document.querySelector(`[data-table-card="${CSS.escape(tableName)}"]`);
+    if (card) {
+      card.querySelectorAll('[data-column-checkbox]').forEach(cb => {
+        cb.checked = isChecked;
+        const row = cb.closest('[data-column-row]');
+        if (row) row.classList.toggle('opacity-45', !isChecked);
+      });
+      card.classList.toggle('border-amber-200', !isChecked);
+      card.classList.toggle('bg-gray-50', !isChecked);
+    }
+
+    this.updateSchemaDerivedViews();
+  },
+
+  toggleColumnSelection(tableName, colName, isChecked) {
+    if (!this.selectionState[tableName]) {
+      this.selectionState[tableName] = new Set();
+    }
+    if (isChecked) {
+      this.selectionState[tableName].add(colName);
+    } else {
+      this.selectionState[tableName].delete(colName);
+    }
+
+    const row = document.querySelector(`[data-column-row="${CSS.escape(tableName)}::${CSS.escape(colName)}"]`);
+    if (row) {
+      row.classList.toggle('opacity-45', !isChecked);
+    }
+
+    // Sync parent table checkbox checked/indeterminate state
+    const table = (this.currentSchema.tables || []).find(t => t.name === tableName);
+    const tableCb = document.querySelector(`[data-table-checkbox="${CSS.escape(tableName)}"]`);
+    if (table && tableCb) {
+      const selectedCount = this.selectionState[tableName].size;
+      const totalCount = table.columns.length;
+      tableCb.checked = selectedCount > 0;
+      tableCb.indeterminate = selectedCount > 0 && selectedCount < totalCount;
+    }
+
+    this.updateSchemaDerivedViews();
+  },
+
+  getFilteredSchemaForAI() {
+    if (!this.currentSchema) return null;
+    const src = this.currentSchema;
+    const activeDialect = src.dialect || (src.database_type === 'postgresql' ? 'PostgreSQL' : 'SQLite');
+
+    const filteredTables = [];
+    const ddlParts = [];
+    let filteredColCount = 0;
+
+    // Track kept table names and column sets for filtering FKs safely
+    const keptColsByTable = {};
+    (src.tables || []).forEach(table => {
+      const selectedSet = this.selectionState[table.name];
+      const activeCols = selectedSet
+        ? table.columns.filter(c => selectedSet.has(c.name))
+        : table.columns;
+      if (activeCols.length > 0) {
+        keptColsByTable[table.name] = new Set(activeCols.map(c => c.name));
+      }
+    });
+
+    (src.tables || []).forEach(table => {
+      const keptSet = keptColsByTable[table.name];
+      if (!keptSet || keptSet.size === 0) return;
+
+      const cols = table.columns.filter(c => keptSet.has(c.name));
+      const fks = (table.foreign_keys || []).filter(fk =>
+        keptSet.has(fk.from_column) &&
+        keptColsByTable[fk.table] &&
+        keptColsByTable[fk.table].has(fk.to_column)
+      );
+
+      filteredTables.push({
+        name: table.name,
+        columns: cols,
+        foreign_keys: fks
+      });
+      filteredColCount += cols.length;
+
+      const colDdl = cols.map(col => {
+        let piece = `    ${col.name} ${col.type}`;
+        if (col.primary_key) piece += " PRIMARY KEY";
+        else if (col.not_null) piece += " NOT NULL";
+        return piece;
+      });
+      fks.forEach(fk => {
+        colDdl.push(`    FOREIGN KEY (${fk.from_column}) REFERENCES ${fk.table}(${fk.to_column})`);
+      });
+      ddlParts.push(`CREATE TABLE ${table.name} (\n${colDdl.join(",\n")}\n);`);
+    });
+
+    // Exclude dataset_overview & credentials: ONLY schema metadata is sent to Gemini
+    return {
+      db_id: src.db_id,
+      database_type: src.database_type,
+      dialect: activeDialect,
+      database_name: src.database_name,
+      tables: filteredTables,
+      ddl_summary: ddlParts.join("\n\n"),
+      table_count: filteredTables.length,
+      column_count: filteredColCount
+    };
+  },
+
+  updateSchemaDerivedViews() {
+    if (!this.currentSchema) return;
+    const filtered = this.getFilteredSchemaForAI();
+    const totalTables = (this.currentSchema.tables || []).length;
+    const totalCols = this.currentSchema.column_count || 0;
+    const activeDialect = filtered.dialect || "SQLite";
+
+    // Dialect badges
+    const activeBadge = document.getElementById('active-dialect-badge');
+    if (activeBadge) {
+      activeBadge.textContent = activeDialect;
+      activeBadge.className = activeDialect === 'PostgreSQL'
+        ? "font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0a2575] border border-blue-300"
+        : "font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300";
+    }
+    const sqlBadge = document.getElementById('sql-dialect-badge');
+    if (sqlBadge) {
+      sqlBadge.textContent = `${activeDialect} Dialect`;
+      sqlBadge.className = activeDialect === 'PostgreSQL'
+        ? "text-[11px] font-mono px-2 py-0.5 rounded bg-blue-100 text-[#0a2575] font-bold border border-blue-300"
+        : "text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300";
+    }
+
+    document.getElementById('schema-stats-badge').textContent =
+      `${filtered.table_count}/${totalTables} table(s) • ${filtered.column_count}/${totalCols} column(s) shared`;
+    const counter = document.getElementById('shared-cols-counter');
+    if (counter) {
+      counter.textContent = `${filtered.column_count} / ${totalCols} cols shared`;
+    }
+
+    document.getElementById('ddl-code-block').textContent = filtered.ddl_summary || "-- No tables/columns selected";
+
+    const payloadPre = document.getElementById('ai-payload-code-block');
+    if (payloadPre) {
+      payloadPre.textContent = JSON.stringify(filtered, null, 2);
+    }
+  },
+
+  renderSchema(schema) {
+    document.getElementById('active-db-name').textContent = schema.database_name || "database";
+
+    const grid = document.getElementById('tables-grid');
+    grid.innerHTML = "";
+
+    schema.tables.forEach(table => {
+      const selectedSet = this.selectionState[table.name] || new Set(table.columns.map(c => c.name));
+      const card = document.createElement('div');
+      card.setAttribute('data-table-card', table.name);
+      card.className = "p-3.5 rounded-xl bg-amber-50/60 border border-amber-300 space-y-2 transition";
+
+      const colsHtml = table.columns.map(col => {
+        const isChecked = selectedSet.has(col.name);
+        const pkBadge = col.primary_key ? `<span class="text-[9px] font-mono px-1 py-0.2 bg-amber-300 text-[#071948] rounded font-bold">PK</span>` : "";
+        return `
+          <label data-column-row="${table.name}::${col.name}"
+                 class="flex items-center justify-between text-[11px] py-1 border-b border-amber-200/50 cursor-pointer hover:bg-amber-100/40 px-1 rounded transition ${isChecked ? '' : 'opacity-45'}">
+            <span class="font-mono text-[#071948] flex items-center gap-1.5 min-w-0">
+              <input type="checkbox"
+                     data-column-checkbox="true"
+                     ${isChecked ? 'checked' : ''}
+                     onchange="TextToSqlApp.toggleColumnSelection('${table.name.replace(/'/g, "\\'")}', '${col.name.replace(/'/g, "\\'")}', this.checked)"
+                     class="w-3.5 h-3.5 rounded border-amber-400 text-[#0a2575] focus:ring-[#0a2575] cursor-pointer shrink-0">
+              <span class="truncate" title="${col.name}">${col.name}</span>
+              ${pkBadge}
+            </span>
+            <span class="font-mono text-[#0a2575] font-semibold text-[10px] ml-2 shrink-0">${col.type}</span>
+          </label>
+        `;
+      }).join('');
+
+      const allSelected = selectedSet.size === table.columns.length;
+      const someSelected = selectedSet.size > 0;
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-amber-300 pb-1.5">
+          <label class="flex items-center gap-1.5 cursor-pointer min-w-0">
+            <input type="checkbox"
+                   data-table-checkbox="${table.name}"
+                   ${someSelected ? 'checked' : ''}
+                   onchange="TextToSqlApp.toggleTableSelection('${table.name.replace(/'/g, "\\'")}', this.checked)"
+                   class="w-4 h-4 rounded border-amber-400 text-[#0a2575] focus:ring-[#0a2575] cursor-pointer shrink-0">
+            <svg class="w-3.5 h-3.5 text-[#0a2575] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span class="font-display font-bold text-xs text-[#071948] truncate">${table.name}</span>
+          </label>
+          <span class="text-[10px] font-mono text-[#0f2d72] shrink-0 ml-1">${table.columns.length} cols</span>
+        </div>
+        <div class="max-h-44 overflow-y-auto space-y-0.5 pr-1">${colsHtml}</div>
+      `;
+      const tableCb = card.querySelector(`[data-table-checkbox="${CSS.escape(table.name)}"]`);
+      if (tableCb) tableCb.indeterminate = someSelected && !allSelected;
+      grid.appendChild(card);
+    });
+
+    this.updateSchemaDerivedViews();
+
+    // Render automatic dataset overview & pre-analysis charts
+    this.renderDatasetOverview(schema);
+  },
+
+  renderDatasetOverview(schema) {
+    const ov = schema.dataset_overview;
+    if (!ov) return;
+
+    document.getElementById('kpi-total-tables').textContent = String(ov.total_tables || schema.table_count);
+    document.getElementById('kpi-total-rows').textContent = Number(ov.total_rows || 0).toLocaleString();
+    document.getElementById('kpi-total-cols').textContent = String(schema.column_count);
+
+    // Insights pills
+    const insightsBox = document.getElementById('overview-insights-container');
+    insightsBox.innerHTML = "";
+    (ov.insights || []).forEach(ins => {
+      const pill = document.createElement('span');
+      pill.className = "px-2.5 py-1 rounded-lg bg-amber-100/90 text-[#071948] font-medium border border-amber-300 text-[11px] flex items-center gap-1.5";
+      pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#0a2575]"></span> <span>${ins}</span>`;
+      insightsBox.appendChild(pill);
+    });
+
+    // Clean up previous overview chart instances
+    this.overviewChartInstances.forEach(inst => {
+      try { if (inst) inst.destroy(); } catch (e) {}
+    });
+    this.overviewChartInstances = [];
+
+    const charts = ov.overview_charts || [];
+    const brandColors = [
+      '#0a2575', '#f59e0b', '#10b981', '#3b82f6', '#facc15',
+      '#8b5cf6', '#ec4899', '#06b6d4', '#14b8a6', '#f97316'
+    ];
+
+    [0, 1].forEach(idx => {
+      const card = document.getElementById(`overview-chart-card-${idx}`);
+      const canvas = document.getElementById(`overview-chart-canvas-${idx}`);
+      if (!card || !canvas) return;
+
+      if (idx < charts.length) {
+        const cData = charts[idx];
+        card.classList.remove('hidden');
+        document.getElementById(`overview-chart-title-${idx}`).textContent = cData.title || `Overview Chart ${idx + 1}`;
+        document.getElementById(`overview-chart-desc-${idx}`).textContent = cData.description || "";
+        document.getElementById(`overview-chart-badge-${idx}`).textContent = (cData.chart_type || "bar").toUpperCase();
+
+        const isPie = cData.chart_type === 'pie' || cData.chart_type === 'doughnut';
+        const ctx = canvas.getContext('2d');
+        const inst = new Chart(ctx, {
+          type: isPie ? 'pie' : (cData.chart_type || 'bar'),
+          data: {
+            labels: cData.labels,
+            datasets: [{
+              label: cData.title,
+              data: cData.values,
+              backgroundColor: isPie ? brandColors.slice(0, cData.labels.length) : '#0a2575',
+              borderColor: isPie ? '#ffffff' : '#061545',
+              borderWidth: isPie ? 2 : 1,
+              borderRadius: isPie ? 0 : 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: isPie,
+                position: 'bottom',
+                labels: { font: { family: 'Plus Jakarta Sans', size: 10 }, color: '#071948', boxWidth: 10 }
+              },
+              tooltip: {
+                backgroundColor: '#061545',
+                titleFont: { family: 'Outfit', size: 11 },
+                bodyFont: { family: 'JetBrains Mono', size: 10 }
+              }
+            },
+            scales: isPie ? {} : {
+              x: {
+                ticks: { font: { family: 'Plus Jakarta Sans', size: 10 }, color: '#071948', maxRotation: 30 }
+              },
+              y: {
+                grid: { color: 'rgba(245, 158, 11, 0.15)' },
+                ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#0f2d72' }
+              }
+            }
+          }
+        });
+        this.overviewChartInstances.push(inst);
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  },
+
+  toggleDdlView() {
+    const block = document.getElementById('ddl-code-block');
+    const label = document.getElementById('ddl-toggle-label');
+    if (block.classList.contains('hidden')) {
+      block.classList.remove('hidden');
+      label.textContent = "Hide DDL Definition";
+    } else {
+      block.classList.add('hidden');
+      label.textContent = "View DDL Definition";
+    }
+  },
+
+  toggleAiPayloadView() {
+    const box = document.getElementById('ai-payload-container');
+    const label = document.getElementById('ai-payload-toggle-label');
+    if (!box) return;
+    if (box.classList.contains('hidden')) {
+      this.updateSchemaDerivedViews();
+      box.classList.remove('hidden');
+      label.textContent = "Hide AI Payload";
+    } else {
+      box.classList.add('hidden');
+      label.textContent = "Inspect AI Payload";
+    }
+  },
+
+  setQuestion(q) {
+    document.getElementById('nl-question-input').value = q;
+    this.submitQuestion();
+  },
+
+  async submitQuestion(selectedClarification = null) {
+    const input = document.getElementById('nl-question-input');
+    const question = input.value.trim();
+    if (!question) {
+      this.showToast("Please enter a question.", "error");
+      return;
+    }
+
+    if (!this.currentSchema) {
+      this.showToast("Please upload or load a database schema first.", "error");
+      return;
+    }
+
+    const filteredSchema = this.getFilteredSchemaForAI();
+    if (!filteredSchema || !filteredSchema.tables || filteredSchema.tables.length === 0) {
+      this.showToast("Please select at least one table and column in Active Schema to query.", "error");
+      return;
+    }
+
+    this.currentQuestion = question;
+    const btn = document.getElementById('generate-sql-btn');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin mr-1">↻</span> Processing...`;
+
+    try {
+      const payload = {
+        schema_info: filteredSchema,
+        question: question,
+        selected_clarification: selectedClarification,
+        conversation_history: this.history
+      };
+
+      const authHeaders = (window.ArgusAuth && window.ArgusAuth.getAuthHeaders()) || {};
+      const resp = await fetch('/text-to-sql/api/generate-sql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => null);
+        // Intercept 400-level response containing candidate_columns or needs_column_clarification:
+        if (errData && (errData.status === 'needs_column_clarification' || errData.is_perfect_match === false || errData.candidate_columns)) {
+          this.handleEngineResponse(errData, question, selectedClarification);
+          return;
+        }
+        throw new Error((errData && (errData.detail || errData.message)) || `Server returned ${resp.status}`);
+      }
+
+      const result = await resp.json();
+      this.handleEngineResponse(result, question, selectedClarification);
+    } catch (err) {
+      console.error("Analysis error:", err);
+      this.showToast(`Query error: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<span>Analyze &amp; Execute</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
+    }
+  },
+
+  handleEngineResponse(res, question, selectedClarification) {
+    const errCard = document.getElementById('irrelevant-question-card');
+
+    // 1. Irrelevant Question Guardrail triggered!
+    if (res.status === 'irrelevant') {
+      errCard.classList.remove('hidden');
+      document.getElementById('irrelevant-explanation-text').textContent =
+        res.explanation || res.message || "This question is not valid or irrelevant to the uploaded database.";
+      document.getElementById('clarification-section').classList.add('hidden');
+      document.getElementById('query-display-section').classList.add('hidden');
+      document.getElementById('results-and-vis-section').classList.add('hidden');
+      document.getElementById('refinement-section').classList.add('hidden');
+      errCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Hide irrelevancy error card for valid queries
+    errCard.classList.add('hidden');
+
+    // 2. Ambiguity or Semantic Column Clarification needed!
+    if (res.status === 'needs_column_clarification' || res.is_ambiguous || res.status === 'needs_clarification') {
+      this.renderClarification(res);
+      document.getElementById('query-display-section').classList.add('hidden');
+      document.getElementById('results-and-vis-section').classList.add('hidden');
+      document.getElementById('refinement-section').classList.add('hidden');
+      return;
+    }
+
+    // 3. Unambiguous / Clarified: display SQL, dynamic chart & table
+    document.getElementById('clarification-section').classList.add('hidden');
+    this.renderSql(res.sql_query, res.explanation, 1);
+    this.currentSql = res.sql_query;
+    this.currentVersion = 1;
+
+    this.renderResultsAndVisualization(res.execution_result, res.visualization_recommendation);
+    this.updateSqlHistoryStatusBar(res.saved_to_history);
+    document.getElementById('refinement-section').classList.remove('hidden');
+
+    this.history.push({ role: "user", content: question });
+    if (selectedClarification) {
+      this.history.push({ role: "user_clarification", content: selectedClarification });
+    }
+    this.history.push({ role: "assistant_sql", content: res.sql_query });
+    this.renderHistory();
+  },
+
+  renderClarification(res) {
+    const sec = document.getElementById('clarification-section');
+    sec.classList.remove('hidden');
+
+    const badge = document.getElementById('clarification-badge');
+    const tag = document.getElementById('clarification-tag');
+    const header = document.getElementById('clarification-options-header');
+    const questionText = document.getElementById('clarification-question-text');
+    const reasonText = document.getElementById('clarification-reason-text');
+    const container = document.getElementById('clarification-options-container');
+    container.innerHTML = "";
+
+    // Strict check for Step 1 Gatekeeper Column Clarification
+    const isColClarification = (res.status === 'needs_column_clarification') || 
+                               (res.is_perfect_match === false) || 
+                               (res.reason === 'semantic_mapping') ||
+                               (res.candidate_columns && Object.keys(res.candidate_columns).length > 0);
+
+    if (isColClarification) {
+      const term = res.ambiguous_term || 
+                   (res.ambiguous_terms && res.ambiguous_terms.length > 0 ? res.ambiguous_terms[0] : "term");
+      badge.textContent = "GATEKEEPER: COLUMN CLARIFICATION REQUIRED";
+      badge.className = "text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0a2575] border border-blue-300 uppercase";
+      tag.textContent = "Strict Gatekeeper Audit";
+      header.textContent = `WHICH COLUMN SHOULD I USE FOR '${term.toUpperCase()}'?`;
+
+      // Extract candidate columns list
+      let columns = [];
+      if (res.candidate_columns) {
+        if (Array.isArray(res.candidate_columns)) {
+          columns = res.candidate_columns;
+        } else if (typeof res.candidate_columns === 'object') {
+          columns = res.candidate_columns[term] || Object.values(res.candidate_columns).flat() || [];
+        }
+      }
+      if (!columns.length && res.possible_columns) {
+        columns = res.possible_columns;
+      }
+      if (!columns.length && res.clarification_options) {
+        columns = res.clarification_options.map(o => o.label);
+      }
+
+      // "Did you mean [Sales] or [Profit]?"
+      const cleanCols = columns.map(c => `[${c.split('.').pop()}]`);
+      const formattedColNames = cleanCols.join(' or ');
+      const questionPrompt = res.clarification_question || (formattedColNames ? `Did you mean ${formattedColNames}?` : `Did you mean [Sales] or [Profit]?`);
+
+      questionText.textContent = questionPrompt;
+      reasonText.textContent = res.message || res.ambiguity_reason || `I see you asked about '${term}'. Which column should I use for this?`;
+
+      // Render clickable buttons for each candidate column
+      columns.forEach(col => {
+        const btn = document.createElement('button');
+        btn.className = "p-4 rounded-xl bg-white border-2 border-blue-400 hover:border-[#0a2575] hover:shadow-lg text-left transition space-y-1.5 group cursor-pointer w-full";
+        btn.onclick = () => this.resolveClarification(col);
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-display font-extrabold text-sm text-[#071948] group-hover:text-[#0a2575] flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              ${col}
+            </span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-[#0a2575] font-bold border border-blue-200">Select Column</span>
+          </div>
+          <p class="text-[11px] text-[#0f2d72] font-medium leading-snug">Resolve '${term}' using column <code>${col}</code></p>
+        `;
+        container.appendChild(btn);
+      });
+    } else {
+      // General Metric Ambiguity (e.g. best customer, top products, recent orders)
+      badge.textContent = "AMBIGUITY DETECTED";
+      badge.className = "text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-200 text-[#0a2575] border border-amber-400 uppercase";
+      tag.textContent = "Clarification Required";
+      header.textContent = "SELECT A DEFINITION TO RESOLVE AMBIGUITY:";
+
+      questionText.textContent = res.clarification_question || "Could you clarify what you mean?";
+      reasonText.textContent = res.ambiguity_reason || "";
+
+      (res.clarification_options || []).forEach(opt => {
+        const card = document.createElement('button');
+        card.className = "p-4 rounded-xl bg-white border-2 border-amber-300 hover:border-[#0a2575] hover:shadow-md text-left transition space-y-1.5 group cursor-pointer w-full";
+        card.onclick = () => this.resolveClarification(opt.label);
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-xs text-[#071948] group-hover:text-[#0a2575]">${opt.label}</span>
+            <svg class="w-4 h-4 text-amber-500 group-hover:text-[#0a2575] transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <p class="text-[11px] text-[#0f2d72] font-medium leading-snug">${opt.description}</p>
+          ${opt.sql_snippet ? `<div class="text-[10px] font-mono text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 mt-1">${opt.sql_snippet}</div>` : ''}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  },
+
+  resolveClarification(choiceLabel) {
+    this.showToast(`Applying clarification: "${choiceLabel}"...`, "info");
+    this.submitQuestion(choiceLabel);
+  },
+
+  resolveCustomClarification() {
+    const custom = document.getElementById('custom-clarification-input').value.trim();
+    if (!custom) return;
+    this.resolveClarification(custom);
+    document.getElementById('custom-clarification-input').value = "";
+  },
+
+  renderSql(sql, explanation, version = 1) {
+    const sec = document.getElementById('query-display-section');
+    sec.classList.remove('hidden');
+
+    document.getElementById('sql-code-display').textContent = sql.trim();
+    document.getElementById('sql-explanation-text').textContent = explanation || "Calculated using the clarified parameters.";
+    document.getElementById('iteration-badge').textContent = `v${version}.0 • ${version === 1 ? 'Initial Query' : 'Refined Query'}`;
+  },
+
+  renderResultsAndVisualization(execResult, visRec) {
+    const section = document.getElementById('results-and-vis-section');
+    section.classList.remove('hidden');
+
+    const metricCard = document.getElementById('metric-card-container');
+    const chartCard = document.getElementById('chart-card-container');
+    const noChartNotice = document.getElementById('no-chart-notice');
+
+    if (!execResult || execResult.error) {
+      metricCard.classList.add('hidden');
+      chartCard.classList.add('hidden');
+      noChartNotice.classList.add('hidden');
+      this.renderTable({
+        columns: ["Error Status"],
+        rows: [[execResult ? execResult.error : "No data returned."]],
+        row_count: 0,
+        execution_time_ms: 0
+      });
+      return;
+    }
+
+    // 1. Single Metric Card Check
+    if (execResult.is_single_metric) {
+      metricCard.classList.remove('hidden');
+      chartCard.classList.add('hidden');
+      noChartNotice.classList.add('hidden');
+
+      document.getElementById('metric-card-label').textContent = execResult.metric_label || "Calculated Value";
+      document.getElementById('metric-card-value').textContent = execResult.metric_value !== null ? execResult.metric_value : "--";
+      document.getElementById('metric-card-meta').textContent = `Computed in ${execResult.execution_time_ms} ms from ${this.currentSchema.database_name}`;
+    } else {
+      metricCard.classList.add('hidden');
+
+      // 2. Conditional Chart.js Visualization Check
+      if (visRec && visRec.render_chart && execResult.rows && execResult.rows.length > 0) {
+        chartCard.classList.remove('hidden');
+        noChartNotice.classList.add('hidden');
+
+        document.getElementById('chart-title-text').textContent = visRec.title || "Data Visualization";
+        document.getElementById('chart-reason-text').textContent = visRec.reason || "";
+        document.getElementById('chart-type-pill').textContent = (visRec.chart_type || "bar").toUpperCase() + " CHART";
+
+        this.renderChartJs(execResult, visRec);
+      } else {
+        chartCard.classList.add('hidden');
+        noChartNotice.classList.remove('hidden');
+        document.getElementById('no-chart-reason').textContent = visRec?.reason || "Data displayed as table (Visualization not applicable).";
+      }
+    }
+
+    // 3. Render Clean Scrollable Data Table
+    this.renderTable(execResult);
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  },
+
+  renderChartJs(execResult, visRec) {
+    const canvas = document.getElementById('data-chart-canvas');
+    if (!canvas) return;
+
+    if (this.chartInstance) {
+      this.chartInstance.destroy();
+      this.chartInstance = null;
+    }
+
+    const cols = execResult.columns || [];
+    const rows = execResult.rows || [];
+
+    // Find indices for X and Y axes
+    let xIdx = 0;
+    let yIdx = 1;
+
+    if (visRec.x_axis_column) {
+      const found = cols.findIndex(c => c.toLowerCase() === visRec.x_axis_column.toLowerCase());
+      if (found !== -1) xIdx = found;
+    }
+
+    if (visRec.y_axis_column) {
+      const found = cols.findIndex(c => c.toLowerCase() === visRec.y_axis_column.toLowerCase());
+      if (found !== -1) yIdx = found;
+    } else {
+      // Fallback: pick first numeric column
+      for (let i = 0; i < cols.length; i++) {
+        if (i !== xIdx && rows.length > 0 && typeof rows[0][i] === 'number') {
+          yIdx = i;
+          break;
+        }
+      }
+    }
+
+    const labels = rows.map(r => String(r[xIdx] !== undefined ? r[xIdx] : ""));
+    const dataValues = rows.map(r => {
+      const val = r[yIdx];
+      return typeof val === 'number' ? val : parseFloat(val) || 0;
+    });
+
+    const chartType = (visRec.chart_type || "bar").toLowerCase();
+    const isPie = chartType === 'pie' || chartType === 'doughnut';
+
+    // Palette: Sapphire, Amber, Vibrant Gold, Emerald, Cyan, Slate
+    const brandColors = [
+      '#0a2575', '#f59e0b', '#10b981', '#3b82f6', '#facc15',
+      '#8b5cf6', '#ec4899', '#06b6d4', '#14b8a6', '#f97316'
+    ];
+
+    const backgroundColors = isPie 
+      ? brandColors.slice(0, labels.length)
+      : (chartType === 'line' ? 'rgba(10, 37, 117, 0.15)' : '#0a2575');
+
+    const borderColors = isPie
+      ? '#ffffff'
+      : (chartType === 'line' ? '#0a2575' : '#061545');
+
+    const ctx = canvas.getContext('2d');
+    this.chartInstance = new Chart(ctx, {
+      type: isPie ? 'pie' : chartType,
+      data: {
+        labels: labels,
+        datasets: [{
+          label: cols[yIdx] ? cols[yIdx].replace('_', ' ').toUpperCase() : 'VALUE',
+          data: dataValues,
+          backgroundColor: backgroundColors,
+          borderColor: borderColors,
+          borderWidth: isPie ? 2 : (chartType === 'line' ? 2.5 : 1),
+          fill: chartType === 'line',
+          tension: 0.35,
+          borderRadius: chartType === 'bar' ? 6 : 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: isPie,
+            position: 'bottom',
+            labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#071948' }
+          },
+          tooltip: {
+            backgroundColor: '#061545',
+            titleFont: { family: 'Outfit', size: 12 },
+            bodyFont: { family: 'JetBrains Mono', size: 11 },
+            padding: 10,
+            cornerRadius: 8
+          }
+        },
+        scales: isPie ? {} : {
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#071948' }
+          },
+          y: {
+            grid: { color: 'rgba(245, 158, 11, 0.15)' },
+            ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#0f2d72' }
+          }
+        }
+      }
+    });
+  },
+
+  renderTable(execResult) {
+    const head = document.getElementById('results-table-head');
+    const body = document.getElementById('results-table-body');
+    const rowBadge = document.getElementById('table-row-count-badge');
+    const timeBadge = document.getElementById('table-exec-time-badge');
+
+    rowBadge.textContent = `${execResult.row_count || (execResult.rows ? execResult.rows.length : 0)} rows`;
+    timeBadge.textContent = `${execResult.execution_time_ms || 0} ms`;
+
+    // Render Table Header
+    head.innerHTML = "";
+    const trHead = document.createElement('tr');
+    
+    // Index column
+    const thIdx = document.createElement('th');
+    thIdx.className = "py-2.5 px-3 w-10 text-amber-800 font-mono text-[10px]";
+    thIdx.textContent = "#";
+    trHead.appendChild(thIdx);
+
+    (execResult.columns || []).forEach(col => {
+      const th = document.createElement('th');
+      th.className = "py-2.5 px-4 font-mono font-bold";
+      th.textContent = col;
+      trHead.appendChild(th);
+    });
+    head.appendChild(trHead);
+
+    // Render Table Rows
+    body.innerHTML = "";
+    const rows = execResult.rows || [];
+
+    if (rows.length === 0) {
+      const trEmpty = document.createElement('tr');
+      trEmpty.innerHTML = `<td colspan="${(execResult.columns?.length || 0) + 1}" class="text-center py-6 text-xs text-[#0f2d72] font-medium">No records match this query.</td>`;
+      body.appendChild(trEmpty);
+      return;
+    }
+
+    rows.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      tr.className = i % 2 === 0 ? "bg-white hover:bg-amber-100/40 transition" : "bg-amber-50/40 hover:bg-amber-100/40 transition";
+
+      const tdIdx = document.createElement('td');
+      tdIdx.className = "py-2 px-3 text-[10px] font-mono text-[#0f2d72]/60 select-none";
+      tdIdx.textContent = String(i + 1);
+      tr.appendChild(tdIdx);
+
+      row.forEach(val => {
+        const td = document.createElement('td');
+        td.className = "py-2 px-4 text-xs font-mono text-[#071948]";
+        if (typeof val === 'number') {
+          td.textContent = Number.isInteger(val) ? val.toLocaleString() : val.toFixed(2);
+        } else if (val === null || val === undefined) {
+          td.innerHTML = `<span class="text-amber-800/40 italic">NULL</span>`;
+        } else {
+          td.textContent = String(val);
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  },
+
+  setRefinement(text) {
+    document.getElementById('refine-query-input').value = text;
+    this.submitRefinement();
+  },
+
+  updateSqlHistoryStatusBar(savedToHistory) {
+    const bar = document.getElementById('sql-history-status-bar');
+    if (!bar) return;
+    bar.classList.remove('hidden');
+
+    if (savedToHistory) {
+      bar.className = "rounded-xl border border-emerald-300 bg-emerald-50/80 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 text-emerald-900";
+      bar.innerHTML = `
+        <span class="font-semibold flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span>Saved automatically to your account History.</span>
+        </span>
+        <a href="/history" class="font-bold text-[#0a2575] hover:underline">View in History →</a>
+      `;
+    } else {
+      bar.className = "rounded-xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 text-[#071948]";
+      bar.innerHTML = `
+        <span class="font-semibold">Sign in with Google or GitHub to save and view your query history across sessions.</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="/api/auth/github" class="px-2.5 py-1 rounded-lg bg-white border border-amber-400 hover:border-[#0a2575] font-bold text-[#0a2575] no-underline">GitHub</a>
+          <a href="/api/auth/google" class="px-2.5 py-1 rounded-lg bg-white border border-amber-400 hover:border-[#0a2575] font-bold text-[#0a2575] no-underline">Google</a>
+        </div>
+      `;
+    }
+  },
+
+  async submitRefinement() {
+    const input = document.getElementById('refine-query-input');
+    const prompt = input.value.trim();
+    if (!prompt) return;
+
+    if (!this.currentSql) {
+      this.showToast("No active query to refine.", "error");
+      return;
+    }
+
+    const filteredSchema = this.getFilteredSchemaForAI();
+    if (!filteredSchema || !filteredSchema.tables || filteredSchema.tables.length === 0) {
+      this.showToast("Please select at least one table and column in Active Schema.", "error");
+      return;
+    }
+
+    const btn = document.getElementById('refine-sql-btn');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin mr-1">↻</span> Re-executing...`;
+
+    try {
+      const payload = {
+        schema_info: filteredSchema,
+        previous_sql: this.currentSql,
+        refinement_prompt: prompt,
+        original_question: this.currentQuestion,
+        conversation_history: this.history
+      };
+
+      const authHeaders = (window.ArgusAuth && window.ArgusAuth.getAuthHeaders()) || {};
+      const resp = await fetch('/text-to-sql/api/refine-sql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        throw new Error(err.detail || "Refinement failed");
+      }
+
+      const res = await resp.json();
+      this.currentVersion += 1;
+      this.currentSql = res.sql_query;
+      this.renderSql(res.sql_query, res.explanation, this.currentVersion);
+      this.renderResultsAndVisualization(res.execution_result, res.visualization_recommendation);
+      this.updateSqlHistoryStatusBar(res.saved_to_history);
+
+      this.history.push({ role: "user_refinement", content: prompt });
+      this.history.push({ role: "assistant_sql", content: res.sql_query });
+      this.renderHistory();
+
+      input.value = "";
+      this.showToast(`Refinement applied & executed: "${prompt}"`, "success");
+    } catch (err) {
+      console.error("Refinement error:", err);
+      this.showToast(`Refinement error: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<span>Refine &amp; Re-Execute</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
+    }
+  },
+
+  renderHistory() {
+    const container = document.getElementById('refinement-history-container');
+    if (!container) return;
+    if (this.history.length <= 1) {
+      container.innerHTML = "";
+      return;
+    }
+
+    const items = this.history.filter(h => h.role === 'user_refinement').map((h, i) => `
+      <div class="text-[11px] font-mono text-[#0f2d72] flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#0a2575]"></span>
+        <span class="font-bold">v${i+2}:</span>
+        <span>${h.content}</span>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
+        <div class="text-[10px] font-mono font-bold text-[#0a2575] uppercase">Refinement Iteration Trail:</div>
+        ${items}
+      </div>
+    `;
+  },
+
+  copySql() {
+    const sql = document.getElementById('sql-code-display').textContent;
+    if (!sql) return;
+
+    navigator.clipboard.writeText(sql).then(() => {
+      const text = document.getElementById('copy-btn-text');
+      text.textContent = "Copied!";
+      this.showToast("SQL query copied to clipboard", "success");
+      setTimeout(() => { text.textContent = "Copy SQL"; }, 2000);
+    }).catch(() => {
+      this.showToast("Failed to copy SQL", "error");
+    });
+  },
+
+  showToast(msg, type = "info") {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    const colorClass = type === "success" 
+      ? "bg-emerald-800 text-white border-emerald-600" 
+      : type === "error" 
+      ? "bg-rose-800 text-white border-rose-600" 
+      : "bg-[#061545] text-amber-200 border-[#0a2575]";
+
+    toast.className = `p-3 rounded-xl border text-xs font-semibold shadow-xl flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colorClass}`;
+    toast.textContent = msg;
+
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.remove('translate-y-2', 'opacity-0');
+    }, 10);
+
+    setTimeout(() => {
+      toast.classList.add('opacity-0');
+      setTimeout(() => toast.remove(), 300);
+    }, 3500);
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  TextToSqlApp.init();
+});
+</script>
+{% endblock %}

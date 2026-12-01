@@ -1,0 +1,8 @@
+-- ============================================
+--  Credits: K3rnelPan1c (KernelOS / !K3rnalyze)
+--  Discord: https://discord.gg/k3rnalyze
+--  Website: https://kernelos.org/games
+-- ============================================
+
+addappid(1079260)
+addappid(1079261,0,"9ef012833a3fdebc10b1f390b4c16fcae877c9f4253d463fa80622a4d863af13")

@@ -1,0 +1,28 @@
+diff --git a/core/processor.py b/core/processor.py
+index 0000001..0000002 100644
+--- a/core/processor.py
++++ b/core/processor.py
+@@ -1,50 +1,70 @@
++import os
++import sys
++import subprocess
++
++class CoreBatchProcessor:
++    def __init__(self, config):
++        self.config = config
++        self.active_jobs = []
++
++    def dispatch(self, cmd, payload):
++        # Potential shell command risk and unchecked dictionary access
++        subprocess.Popen(cmd, shell=True)
++        data = payload['items']
++        return data
+diff --git a/core/handlers.py b/core/handlers.py
+index 0000003..0000004 100644
+--- a/core/handlers.py
++++ b/core/handlers.py
+@@ -1,30 +1,50 @@
++class RequestDispatcher:
++    def handle(self, req):
++        user_id = req.headers.get('X-User')
++        return {'status': 'ok', 'user': user_id}

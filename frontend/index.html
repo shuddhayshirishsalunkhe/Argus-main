@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Argus | Repository-Aware Sentinel</title>
+  
+  <!-- Browser Favicon using Existing In-App Brand Logo -->
+  <link rel="icon" type="image/png" href="/static/img/logo.png" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sapphire: {
+              deep: '#061545',
+              DEFAULT: '#0a2575',
+              hover: '#0f349e',
+              light: '#2563eb'
+            },
+            golden: {
+              canvas: '#fcf4cf',
+              surface: '#fffdf2',
+              amber: '#f59e0b',
+              vibrant: '#facc15'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#fcf4cf] text-[#071948] min-h-screen flex flex-col font-sans selection:bg-[#0a2575] selection:text-white">
+
+  <!-- ==================== HEADER (LOGO & AUTH ONLY) ==================== -->
+  <header class="w-full max-w-7xl mx-auto px-6 lg:px-12 pt-6 pb-4 flex items-center justify-between">
+    
+    <!-- Brand Anchor with Official Logo -->
+    <a href="/" class="flex items-center gap-3.5 no-underline group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a2575] rounded-2xl p-1 -m-1 transition-transform active:scale-95" aria-label="Argus Home Page">
+      <div class="h-12 w-12 rounded-full bg-white border-2 border-amber-400 p-0.5 shadow-md shadow-[#0a2575]/15 flex items-center justify-center group-hover:scale-105 transition-transform">
+        <img src="/static/img/logo.png" alt="Argus Logo" class="h-10 w-10 object-contain rounded-full" style="max-height: 48px;" />
+      </div>
+      <div>
+        <div class="font-extrabold text-2xl tracking-tight font-display text-[#071948]">ARGUS</div>
+        <div class="text-[12px] text-[#0a2575] font-bold -mt-0.5">Repository-Aware Sentinel</div>
+      </div>
+    </a>
+
+    <!-- Navigation & Tools Menu -->
+    <div class="flex items-center gap-3">
+      <!-- History Navigation Tab -->
+      <a id="nav-history-link" href="/history"
+         class="px-4 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer no-underline">
+        <svg class="w-4 h-4 text-[#0a2575]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>History</span>
+      </a>
+
+      <!-- Tools Dropdown Menu -->
+      <div class="relative" id="nav-tools-container">
+        <button id="tools-menu-btn" 
+                onclick="toggleAppToolsDropdown(event)" 
+                class="px-4 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer"
+                aria-expanded="false" 
+                aria-haspopup="true">
+          <svg class="w-4 h-4 text-[#0a2575]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          <span>Tools</span>
+          <svg id="tools-chevron-icon" class="w-3.5 h-3.5 text-[#0a2575] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Tools Dropdown Drawer -->
+        <div id="tools-menu-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border-2 border-amber-400 shadow-2xl p-2.5 z-50 space-y-1">
+          <a href="/" class="flex items-start gap-3 p-2.5 rounded-xl bg-amber-50/90 border border-amber-300/80 transition group no-underline text-[#071948]">
+            <div class="w-9 h-9 rounded-xl bg-[#0a2575] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold font-display text-[#0a2575] flex items-center gap-1.5">
+                <span>Code Reviewer</span>
+                <span class="text-[10px] font-mono font-semibold px-1.5 py-0.2 bg-amber-200 text-[#0a2575] rounded">Active</span>
+              </div>
+              <div class="text-[11px] text-[#0f2d72] font-medium leading-tight mt-0.5">Multi-stage security & blast radius code auditor</div>
+            </div>
+          </a>
+
+          <a href="/text-to-sql" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-amber-50/80 transition group no-underline text-[#071948]">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 text-[#0a2575] group-hover:bg-[#0a2575] group-hover:text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-bold font-display text-[#071948] group-hover:text-[#0a2575] flex items-center gap-1.5">
+                <span>Text-to-SQL Engine</span>
+                <span class="text-[10px] font-mono font-semibold px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded">Interactive</span>
+              </div>
+              <div class="text-[11px] text-[#0f2d72] font-medium leading-tight mt-0.5">Natural language query with clarification AI</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+    <!-- Minimalist Auth / Profile & Repository Dropdown Trigger -->
+    <div class="relative z-20" id="auth-repo-container">
+      <!-- Logged Out State: Dual buttons for GitHub and Google -->
+      <div id="auth-buttons-group" class="flex items-center gap-3">
+        <a id="auth-btn" href="/api/auth/github" aria-label="Sign in with GitHub" class="px-4 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer no-underline">
+          <svg class="w-4 h-4 fill-current text-[#071948]" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span>Sign in with GitHub</span>
+        </a>
+        <a id="auth-google-btn" href="/api/auth/google" aria-label="Sign in with Google" class="px-4 py-2.5 rounded-xl text-[#071948] hover:text-[#0a2575] bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] flex items-center gap-2 transition text-xs font-bold focus-visible:outline-none cursor-pointer no-underline">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </a>
+      </div>
+
+      <!-- Dropdown Drawer for User Repositories (Anchored directly below Avatar) -->
+      <div id="repo-menu-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border-2 border-amber-400 shadow-2xl p-4 z-50 space-y-3">
+        <div class="flex items-center justify-between border-b border-amber-200 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0a2575]"></span>
+            <span class="font-bold text-sm text-[#071948] font-display">Your GitHub Repositories</span>
+          </div>
+          <button onclick="App.refreshUserRepos()" class="text-xs text-[#0a2575] hover:underline font-bold flex items-center gap-1" title="Refresh repositories">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <!-- Instant Filter Search Input -->
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-[#0a2575] absolute left-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="repo-search-input" oninput="App.filterUserRepos(this.value)" placeholder="Filter repositories..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-amber-50/60 border border-amber-300 text-[#071948] placeholder-amber-800/50 font-mono focus:outline-none focus:border-[#0a2575]">
+        </div>
+
+        <!-- Scrollable Repository List -->
+        <div id="repo-list-container" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 divide-y divide-amber-100">
+          <div class="text-xs text-[#0f2d72] py-4 text-center">Loading repositories...</div>
+        </div>
+
+        <div class="pt-2 border-t border-amber-200 flex items-center justify-between text-[11px] text-[#0f2d72]">
+          <span id="repo-count-badge">0 repositories</span>
+          <button onclick="App.handleLogout()" class="text-xs text-rose-700 hover:text-rose-900 font-bold hover:underline">Sign out</button>
+        </div>
+      </div>
+    </div>
+    </div>
+
+  </header>
+
+  <!-- ==================== MAIN VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-6 lg:px-12 py-8 space-y-12">
+
+    <!-- FOCAL HERO & THE INPUT ZONE -->
+    <section class="space-y-6 max-w-3xl mx-auto text-center">
+      <div class="space-y-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#071948] font-display tracking-tight leading-tight">
+          Secure Your Code
+        </h1>
+        <p class="text-sm sm:text-base text-[#0f2d72] font-medium max-w-2xl mx-auto">
+          A simple, automated code checker that finds bugs and explains how to fix them in plain English. The best part? It maps out how your fixes affect the rest of your app, preventing future errors before they happen.
+        </p>
+      </div>
+
+      <!-- INPUT MODE TOGGLE -->
+      <div class="flex items-center justify-center pt-2">
+        <div role="tablist" aria-label="Input Mode Switcher" class="inline-flex items-center gap-1.5 p-1 bg-white rounded-xl border-2 border-amber-300 shadow-sm">
+          <button id="mode-btn-github" onclick="App.setInputMode('github')" class="action-subtle !py-1.5 !px-3.5 text-xs active" role="tab" aria-selected="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <span>Scan Repository</span>
+          </button>
+          <button id="mode-btn-paste" onclick="App.setInputMode('paste')" class="action-subtle !py-1.5 !px-3.5 text-xs" role="tab" aria-selected="false">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Paste Code</span>
+          </button>
+          <button id="mode-btn-history" onclick="App.setInputMode('history')" class="action-subtle !py-1.5 !px-3.5 text-xs" role="tab" aria-selected="false">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Audit History</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- THE INPUT ZONE -->
+      <!-- 1. GITHUB REPOSITORY INPUT PANEL -->
+      <div id="mode-panel-github" class="space-y-3 text-left">
+        <div class="relative flex flex-col sm:flex-row items-stretch gap-2.5 p-2 input-hero">
+          <div class="relative flex-1 flex items-center">
+            <svg class="w-5 h-5 text-[#0a2575] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" id="github-pr-url-input" 
+                   placeholder="https://github.com/owner/repository" 
+                   aria-describedby="input-error-msg"
+                   aria-invalid="false"
+                   class="w-full bg-transparent pl-11 pr-4 py-3 text-sm text-[#071948] font-semibold placeholder-amber-800/60 font-mono focus:outline-none">
+          </div>
+
+          <!-- PRIMARY SUBMIT BUTTON -->
+          <button id="run-review-btn" onclick="App.handleMainReviewAction()" 
+                  class="cta-dominant px-8 py-3 shrink-0 text-sm">
+            <span>Audit Repository</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+          </button>
+        </div>
+
+        <!-- Inline Error Messages -->
+        <div id="input-error-msg" class="hidden text-xs text-rose-900 font-bold p-3 rounded-xl bg-rose-100 border-2 border-rose-400 flex items-center gap-2 shadow-sm" role="alert" aria-live="assertive">
+          <svg class="w-4 h-4 text-rose-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="input-error-text">Please enter a valid GitHub repository URL.</span>
+        </div>
+      </div>
+
+      <!-- 2. PASTE CODE SNIPPET PANEL -->
+      <div id="mode-panel-paste" class="hidden space-y-3 text-left">
+        <div class="p-4 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-3">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+            <span class="text-xs font-bold text-[#071948] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#0a2575]"></span>
+              <span>Paste Code to Scan</span>
+            </span>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <label for="code-filename-input" class="text-xs text-[#0f2d72] font-semibold">Filename:</label>
+              <input type="text" id="code-filename-input" value="main.py" 
+                     class="px-2.5 py-1 text-xs font-mono font-bold text-[#071948] bg-amber-50 rounded-lg border border-amber-300 focus:outline-none focus:border-[#0a2575]" />
+            </div>
+          </div>
+          <textarea id="pasted-code-textarea" rows="8"
+                    placeholder="Paste your function, script, or code snippet here to check for security flaws..."
+                    class="w-full p-3.5 font-mono text-xs text-[#071948] bg-amber-50/50 rounded-xl border border-amber-200 focus:outline-none focus:border-[#0a2575] leading-relaxed resize-y"></textarea>
+          <div class="flex justify-end">
+            <button id="run-pasted-review-btn" onclick="App.handlePastedCodeReviewAction()" 
+                    class="cta-dominant px-7 py-2.5 text-xs">
+              <span>Scan Code</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. AUDIT HISTORY PANEL -->
+      <div id="mode-panel-history" class="hidden space-y-4 text-left">
+        <div class="flex items-center justify-between pb-2.5 border-b border-amber-200">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold font-display text-[#071948]">Past Audit History</h2>
+            <p class="text-xs text-[#0f2d72] font-medium">Historical security scans saved securely in your local SQLite database.</p>
+          </div>
+          <button onclick="App.clearHistory()" class="action-subtle !py-1.5 !px-3 text-xs text-rose-800 hover:text-rose-900 border-rose-300">
+            <span>Clear History</span>
+          </button>
+        </div>
+        <div id="history-items-container" class="space-y-3"></div>
+      </div>
+
+      <!-- Hidden inputs for backward compatibility -->
+      <input type="hidden" id="repo-name-input" value="custom-project">
+      <input type="hidden" id="pr-title-input" value="Security Code Audit">
+      <input type="hidden" id="pr-desc-input" value="">
+      <input type="hidden" id="raw-diff-input" value="">
+      <input type="hidden" id="sample-pr-select" value="">
+    </section>
+
+    <!-- PIPELINE STREAMING EXECUTION STATUS (Shown during active audit) -->
+    <section id="pipeline-stream-indicator" class="space-y-2.5 hidden max-w-4xl mx-auto" aria-label="Checking Progress">
+      <div class="flex items-center justify-between text-xs text-[#071948] font-mono">
+        <span class="font-bold tracking-wider">SCANNING PROGRESS</span>
+        <span id="pipeline-overall-status" class="font-extrabold text-[#0a2575] px-2.5 py-0.5 rounded-md bg-amber-200 border border-amber-400" role="status" aria-live="polite">STANDBY</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" role="status" aria-live="polite">
+        <div id="node-stage1_context" class="p-3.5 rounded-2xl bg-white border-2 border-amber-300 text-xs shadow-sm">
+          <div class="text-[11px] text-[#0a2575] font-bold font-mono">01. READING CODE</div>
+          <div class="node-status text-[#071948] font-bold mt-1 text-xs truncate">Ready</div>
+        </div>
+        <div id="node-stage2_security" class="p-3.5 rounded-2xl bg-white border-2 border-amber-300 text-xs shadow-sm">
+          <div class="text-[11px] text-[#0a2575] font-bold font-mono">02. FINDING BUGS</div>
+          <div class="node-status text-[#071948] font-bold mt-1 text-xs truncate">Ready</div>
+        </div>
+        <div id="node-stage3_errors" class="p-3.5 rounded-2xl bg-white border-2 border-amber-300 text-xs shadow-sm">
+          <div class="text-[11px] text-[#0a2575] font-bold font-mono">03. CHECKING ERRORS</div>
+          <div class="node-status text-[#071948] font-bold mt-1 text-xs truncate">Ready</div>
+        </div>
+        <div id="node-stage4_tests" class="p-3.5 rounded-2xl bg-white border-2 border-amber-300 text-xs shadow-sm">
+          <div class="text-[11px] text-[#0a2575] font-bold font-mono">04. WRITING TESTS</div>
+          <div class="node-status text-[#071948] font-bold mt-1 text-xs truncate">Ready</div>
+        </div>
+        <div id="node-stage5_synthesis" class="p-3.5 rounded-2xl bg-white border-2 border-amber-300 text-xs shadow-sm">
+          <div class="text-[11px] text-[#0a2575] font-bold font-mono">05. CREATING FIXES</div>
+          <div class="node-status text-[#071948] font-bold mt-1 text-xs truncate">Ready</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== THE RESULTS UI (ONLY VISIBLE POST-SCAN) ==================== -->
+    <div id="review-results-container" class="space-y-8 hidden">
+      
+      <!-- Ground Truth Reality Verification Banner -->
+      <div id="ground-truth-alert" class="hidden" role="status" aria-live="polite"></div>
+
+      <!-- Golden Ratio Layout (62% Main Findings, 38% Summary Rail) -->
+      <div class="golden-grid items-start">
+        
+        <!-- LEFT 61.8% FOCAL COLUMN: FINDINGS & HARDENED PATCHES -->
+        <div class="space-y-6">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-2xl font-bold font-display text-[#071948]">Identified Vulnerabilities &amp; Hardening Patches</h2>
+            
+            <!-- Category Filter Pills -->
+            <div role="group" aria-label="Filter problems by type" class="flex items-center gap-1.5 p-1 bg-white rounded-xl text-xs border-2 border-amber-300 shadow-sm">
+              <button data-filter-btn="ALL" onclick="App.setFindingsFilter('ALL')" class="action-subtle !py-1 !px-2.5 active" aria-pressed="true">All Findings</button>
+              <button data-filter-btn="SECURITY" onclick="App.setFindingsFilter('SECURITY')" class="action-subtle !py-1 !px-2.5" aria-pressed="false">Security Risks</button>
+              <button data-filter-btn="ERROR_HANDLING" onclick="App.setFindingsFilter('ERROR_HANDLING')" class="action-subtle !py-1 !px-2.5" aria-pressed="false">Crash Risks</button>
+              <button data-filter-btn="TEST_COVERAGE" onclick="App.setFindingsFilter('TEST_COVERAGE')" class="action-subtle !py-1 !px-2.5" aria-pressed="false">Safety Tests</button>
+            </div>
+          </div>
+
+          <!-- Findings List -->
+          <div id="findings-list" class="space-y-4" role="feed" aria-label="Problems found list"></div>
+
+          <!-- Synthesized Safety Tests -->
+          <div class="pt-6 space-y-4">
+            <h3 class="text-xl font-bold font-display text-[#071948]">Automated Security &amp; Safety Tests</h3>
+            <p class="text-xs text-[#0f2d72] font-medium">Regression test fixtures synthesized to guarantee that identified vulnerabilities cannot re-occur.</p>
+            <div id="generated-tests-list" class="space-y-3"></div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT 38.2% SUMMARY RAIL: HEALTH SCORE & VERDICT -->
+        <div class="space-y-6 lg:sticky lg:top-28">
+          
+          <!-- Health Score Card -->
+          <div class="p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-[#0a2575] font-extrabold uppercase tracking-wider">CODE SECURITY HEALTH</span>
+              <span id="review-verdict-pill" class="badge-bespoke badge-high">AUDITING</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="health-score-value" class="text-6xl font-extrabold font-mono text-[#0a2575] tracking-tight">--</span>
+              <span class="text-amber-800 font-mono text-base font-bold">/100</span>
+            </div>
+            <div id="blast-radius-text" class="text-xs text-[#071948] font-medium leading-relaxed pt-2 border-t-2 border-amber-200">
+              Auditing attack surface impact...
+            </div>
+          </div>
+
+          <!-- Executive Summary -->
+          <div class="p-6 rounded-2xl bg-white border-2 border-amber-300 shadow-md space-y-2">
+            <span class="text-xs font-mono text-[#0a2575] font-extrabold uppercase tracking-wider">EXECUTIVE SECURITY BRIEF</span>
+            <div id="executive-summary-text" class="text-xs text-[#071948] font-medium leading-relaxed"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FLOATING TOAST STACK -->
+  <div id="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- ==================== MANDATORY PERSONAL BRANDING STICKY FOOTER ==================== -->
+  <footer class="creator-footer" role="contentinfo">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#0a2575] animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-medium text-[#071948]">
+          Made by <strong class="font-bold text-[#0a2575] hover:underline cursor-default">Shuddhay Shirish Salunkhe</strong>
+        </span>
+      </div>
+      <div class="text-[12px] text-[#0f2d72] font-semibold">
+        Argus • Autonomous Code Security Shield
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    function toggleAppToolsDropdown(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('tools-menu-dropdown');
+      const btn = document.getElementById('tools-menu-btn');
+      const chevron = document.getElementById('tools-chevron-icon');
+      if (!menu) return;
+      
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('tools-menu-dropdown');
+      const btn = document.getElementById('tools-menu-btn');
+      if (menu && !menu.classList.contains('hidden')) {
+        if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          menu.classList.add('hidden');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          const chevron = document.getElementById('tools-chevron-icon');
+          if (chevron) chevron.classList.remove('rotate-180');
+        }
+      }
+    });
+  </script>
+  <script src="/static/js/diff_viewer.js"></script>
+  <script src="/static/js/app.js?v=2.4"></script>
+</body>
+</html>

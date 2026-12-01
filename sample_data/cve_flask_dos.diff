@@ -1,0 +1,14 @@
+diff --git a/flask/wrappers.py b/flask/wrappers.py
+index d1b72e1..89c4a56 100644
+--- a/flask/wrappers.py
++++ b/flask/wrappers.py
+@@ -140,8 +140,11 @@ class Request(RequestBase):
+         data = self.get_data(cache=cache)
+         try:
+             rv = json.loads(data)
+-        except ValueError:
+-            rv = None
++        except ValueError:
++            # Unhandled TypeError or unicode decoding error causes unhandled crash
++            rv = None
+         return rv

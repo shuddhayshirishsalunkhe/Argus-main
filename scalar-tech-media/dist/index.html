@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scalar Tech Media — Tech × Marketing Fusion | Digital &amp; Technology Agency</title>
+    <meta
+      name="description"
+      content="Scalar Tech Media is a Mumbai-based technology and digital marketing agency — fusing 12+ years of marketing craft with modern technology to scale 200+ brands."
+    />
+    <link rel="icon" type="image/png" href="/assets/scalar-logo-x_DOfTRh.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..500&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-CQ4PywrH.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BXXPUpwD.css">
+  </head>
+  <body class="bg-paper text-ink antialiased selection:bg-scalar selection:text-white">
+    <!-- Skip to content -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-scalar focus:text-white focus:text-sm focus:font-semibold"
+    >
+      Skip to content
+    </a>
+
+    <!-- =======================================================================
+         SECTION 1: NAVIGATION BAR
+         ======================================================================= -->
+    <header
+      id="site-header"
+      class="site-header fixed top-0 inset-x-0 z-50 border-b border-transparent"
+    >
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+        <a href="#home" class="flex items-center gap-3 shrink-0 focus:outline-none" aria-label="Scalar Tech Media Home">
+          <img
+            src="/assets/scalar-logo-x_DOfTRh.png"
+            alt="Scalar Tech Media"
+            class="h-7 sm:h-8 w-auto object-contain"
+          />
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-ink-soft" aria-label="Primary navigation">
+          <a href="#home" class="nav-link is-active py-1 transition-colors hover:text-scalar" data-section="home">Home</a>
+          <a href="#about" class="nav-link py-1 transition-colors hover:text-scalar" data-section="about">About Us</a>
+          <a href="#services" class="nav-link py-1 transition-colors hover:text-scalar" data-section="services">Services</a>
+          <a href="#work" class="nav-link py-1 transition-colors hover:text-scalar" data-section="work">Our Work</a>
+          <a href="#process" class="nav-link py-1 transition-colors hover:text-scalar" data-section="process">Our Process</a>
+          <a href="#clientele" class="nav-link py-1 transition-colors hover:text-scalar" data-section="clientele">Clientele</a>
+          <a href="#insights" class="nav-link py-1 transition-colors hover:text-scalar" data-section="insights">Insights</a>
+          <a href="#contact" class="nav-link py-1 transition-colors hover:text-scalar" data-section="contact">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="tel:+917208348780"
+            class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-ink hover:text-scalar transition-colors"
+          >
+            <span>+91 72083 48780</span>
+          </a>
+          <a
+            href="#contact"
+            class="btn-shine hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-scalar text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-scalar-deep transition-all shadow-sm"
+          >
+            <span>Let's Talk</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-ink/15 text-ink hover:border-scalar hover:text-scalar transition-colors cursor-pointer"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div
+      id="mobile-drawer"
+      class="mobile-drawer fixed inset-0 z-50 bg-void/98 backdrop-blur-xl text-white flex flex-col justify-between p-6 sm:p-10 lg:hidden"
+      aria-hidden="true"
+    >
+      <div class="flex items-center justify-between">
+        <img
+          src="/assets/scalar-logo-x_DOfTRh.png"
+          alt="Scalar Tech Media"
+          class="h-7 w-auto logo-on-dark"
+        />
+        <button
+          id="mobile-menu-close"
+          type="button"
+          class="w-10 h-10 rounded-xl border border-white/20 flex items-center justify-center text-white hover:border-white/50 transition-colors cursor-pointer"
+          aria-label="Close navigation menu"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="flex flex-col gap-5 my-auto py-8" aria-label="Mobile navigation">
+        <a href="#home" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Home</a>
+        <a href="#about" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">About Us</a>
+        <a href="#services" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Services</a>
+        <a href="#work" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Our Work</a>
+        <a href="#process" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Our Process</a>
+        <a href="#clientele" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Clientele</a>
+        <a href="#insights" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Insights</a>
+        <a href="#contact" class="font-display text-3xl font-medium hover:text-scalar-tint transition-colors">Contact Us</a>
+      </nav>
+
+      <div class="border-t border-white/15 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="text-sm text-void-mist">
+          <div>+91 72083 48780</div>
+          <div>support@scalartechmedia.com</div>
+        </div>
+        <a
+          href="#contact"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-void text-xs font-semibold uppercase tracking-[0.16em]"
+        >
+          Book a Strategy Call
+        </a>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- =====================================================================
+           SECTION 2: HERO SECTION
+           ===================================================================== -->
+      <section
+        id="home"
+        class="relative min-h-[92vh] flex items-center pt-28 pb-16 sm:pb-24 overflow-hidden bg-gradient-to-b from-paper via-paper to-paper-alt"
+      >
+        <!-- Layered Architectural Background (Scalar Blue geometry + dot grid) -->
+        <div class="absolute inset-0 bg-arch-grid opacity-60 pointer-events-none" aria-hidden="true"></div>
+        <div
+          id="hero-orbital-layer"
+          class="absolute -top-24 -right-32 sm:-right-20 w-[520px] h-[520px] sm:w-[760px] sm:h-[760px] pointer-events-none opacity-80"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 600 600" class="w-full h-full">
+            <defs>
+              <radialGradient id="hero-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#194965" stop-opacity="0.14" />
+                <stop offset="70%" stop-color="#194965" stop-opacity="0.03" />
+                <stop offset="100%" stop-color="#194965" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="300" cy="300" r="280" fill="url(#hero-glow)" />
+            <circle cx="300" cy="300" r="230" fill="none" stroke="rgba(25, 73, 101, 0.14)" stroke-width="1" />
+            <circle cx="300" cy="300" r="165" fill="none" stroke="rgba(25, 73, 101, 0.22)" stroke-width="1" stroke-dasharray="6 8" />
+            <circle cx="300" cy="300" r="98" fill="none" stroke="rgba(25, 73, 101, 0.28)" stroke-width="1" />
+            <circle cx="465" cy="300" r="5" fill="#194965" />
+            <circle cx="195" cy="175" r="3.5" fill="#194965" opacity="0.6" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full">
+          <div class="max-w-4xl">
+            <div class="hero-stagger-1 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-scalar-tint border border-scalar/15 text-scalar text-xs font-semibold uppercase tracking-[0.2em] mb-7">
+              <span class="w-2 h-2 rounded-full bg-scalar inline-block" aria-hidden="true"></span>
+              <span>Tech × Marketing Fusion · Mumbai</span>
+            </div>
+
+            <h1 class="hero-stagger-2 font-display text-4xl sm:text-6xl lg:text-[4.5rem] font-semibold tracking-tight text-ink leading-[1.06] mb-7">
+              Where Technology Meets Marketing.
+              <span class="block text-scalar italic font-medium mt-1">Where Business Scaling Begins.</span>
+            </h1>
+
+            <p class="hero-stagger-3 text-base sm:text-xl text-slate-ink max-w-2xl leading-relaxed mb-10">
+              Scalar Tech Media is the top digital marketing agency in Mumbai — fusing 12+ years of marketing craft with modern technology to scale 200+ brands.
+            </p>
+
+            <div class="hero-stagger-4 flex flex-wrap items-center gap-4 mb-16">
+              <a
+                href="#contact"
+                class="btn-shine inline-flex items-center gap-3 px-7 py-4 rounded-full bg-scalar text-white text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] hover:bg-scalar-deep transition-all shadow-lg shadow-scalar/20"
+              >
+                <span>Book a Strategy Call</span>
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </a>
+              <a
+                href="#work"
+                class="inline-flex items-center gap-2.5 px-7 py-4 rounded-full border border-ink/15 bg-paper text-ink text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] hover:border-scalar hover:text-scalar transition-colors"
+              >
+                <span>Explore Our Work</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Verified Metrics Strip -->
+          <div class="hero-stagger-5 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 pt-8 border-t border-ink/10">
+            <div class="rounded-2xl bg-paper/85 backdrop-blur-sm border border-ink/8 p-5">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-scalar" data-counter="12" data-suffix="+">12+</div>
+              <div class="text-xs uppercase tracking-[0.16em] text-slate-ink mt-1.5">Years of Expertise</div>
+            </div>
+            <div class="rounded-2xl bg-paper/85 backdrop-blur-sm border border-ink/8 p-5">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-scalar" data-counter="200" data-suffix="+">200+</div>
+              <div class="text-xs uppercase tracking-[0.16em] text-slate-ink mt-1.5">Brands Scaled</div>
+            </div>
+            <div class="rounded-2xl bg-paper/85 backdrop-blur-sm border border-ink/8 p-5">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-scalar" data-counter="19" data-suffix="">19</div>
+              <div class="text-xs uppercase tracking-[0.16em] text-slate-ink mt-1.5">Connected Services</div>
+            </div>
+            <div class="rounded-2xl bg-paper/85 backdrop-blur-sm border border-ink/8 p-5">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-scalar" data-counter="4" data-suffix="">4</div>
+              <div class="text-xs uppercase tracking-[0.16em] text-slate-ink mt-1.5">Steps: Idea to Launch</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Positioning Marquee Strip -->
+      <div class="marquee-wrapper border-y border-ink/10 bg-paper-alt py-4 overflow-hidden select-none" aria-label="Scalar positioning highlights">
+        <div id="marquee-track" class="marquee-track"></div>
+      </div>
+
+      <!-- =====================================================================
+           SECTION 3: ABOUT SCALAR
+           ===================================================================== -->
+      <section id="about" class="py-20 sm:py-28 bg-paper">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div class="lg:col-span-7" data-reveal>
+              <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+                <span class="w-6 h-[1.5px] bg-scalar"></span>
+                <span>About Scalar Tech Media</span>
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-[1.12] mb-6">
+                Impressions don't pay salaries.
+                <span class="text-scalar italic font-medium">Sales do.</span>
+              </h2>
+              <div class="space-y-5 text-slate-ink text-base sm:text-lg leading-relaxed">
+                <p>
+                  We're not chasing vanity metrics — likes, reach, or "engagement" that never turns into revenue. Every campaign, every website, every piece of technology we build is judged by one question: <strong class="text-ink font-semibold">did it move the business forward?</strong>
+                </p>
+                <p>
+                  Welcome to Scalar Tech Media, your partner in innovative IT and marketing solutions. With 12+ years of expertise, we pair modern technology with classic marketing craft for real, transformative results.
+                </p>
+              </div>
+              <div class="mt-8 flex flex-wrap gap-4">
+                <a
+                  href="#contact"
+                  class="btn-shine inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-ink text-white text-xs font-semibold uppercase tracking-[0.15em] hover:bg-scalar transition-colors"
+                >
+                  <span>Let's talk revenue, not reach</span>
+                </a>
+                <a
+                  href="#services"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-ink/15 text-ink text-xs font-semibold uppercase tracking-[0.15em] hover:border-scalar hover:text-scalar transition-colors"
+                >
+                  <span>Discover our services</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Dark Contrast Editorial Thesis Card -->
+            <div class="lg:col-span-5" data-reveal="right">
+              <div class="relative rounded-3xl bg-void text-white p-8 sm:p-10 overflow-hidden shadow-2xl">
+                <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-scalar/35 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                <div class="relative z-10">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-scalar-tint/80">One team, both sides</span>
+                  <h3 class="font-display text-2xl sm:text-3xl font-semibold leading-snug mt-3 mb-5">
+                    Technology and marketing, built together — not bolted on.
+                  </h3>
+                  <p class="text-void-mist text-sm sm:text-[15px] leading-relaxed mb-8">
+                    Most agencies hand you off between a "creative team" and a "dev team" who never talk. Ours doesn't split that way — the same team that writes your campaign strategy also knows exactly how your website performs, so nothing gets lost in the handoff.
+                  </p>
+                  <div class="grid grid-cols-2 gap-4 pt-6 border-t border-white/12">
+                    <div>
+                      <div class="text-xs uppercase tracking-[0.16em] text-void-mist">Technology</div>
+                      <div class="text-sm font-medium text-white mt-1">Web, Apps, Software &amp; AI</div>
+                    </div>
+                    <div>
+                      <div class="text-xs uppercase tracking-[0.16em] text-void-mist">Marketing</div>
+                      <div class="text-sm font-medium text-white mt-1">SEO, Social, Branding &amp; Media</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 4: SERVICES
+           ===================================================================== -->
+      <section id="services" class="py-20 sm:py-28 bg-paper-alt border-y border-ink/8">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12" data-reveal>
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+                <span class="w-6 h-[1.5px] bg-scalar"></span>
+                <span>What We're Offering</span>
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+                One agency. Two disciplines.
+              </h2>
+              <p class="text-slate-ink text-base sm:text-lg mt-4 leading-relaxed">
+                A full-funnel fusion of technology &amp; marketing — pick a discipline below or explore all 19 verified capabilities Scalar delivers.
+              </p>
+            </div>
+
+            <!-- Interactive Category Tabs -->
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter services by discipline">
+              <button
+                type="button"
+                data-service-filter="all"
+                aria-pressed="true"
+                class="px-5 py-2.5 rounded-full border border-scalar bg-scalar text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                Featured Core
+              </button>
+              <button
+                type="button"
+                data-service-filter="technology"
+                aria-pressed="false"
+                class="px-5 py-2.5 rounded-full border border-ink/15 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-scalar hover:text-scalar transition-colors cursor-pointer"
+              >
+                Technology
+              </button>
+              <button
+                type="button"
+                data-service-filter="marketing"
+                aria-pressed="false"
+                class="px-5 py-2.5 rounded-full border border-ink/15 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-scalar hover:text-scalar transition-colors cursor-pointer"
+              >
+                Digital Marketing
+              </button>
+            </div>
+          </div>
+
+          <div id="services-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+          <!-- Expandable 19-Service Directory -->
+          <div class="mt-12 text-center">
+            <button
+              id="toggle-all-services"
+              type="button"
+              aria-expanded="false"
+              aria-controls="all-services-panel"
+              class="inline-flex items-center gap-3 px-6 py-3.5 rounded-full border border-scalar/30 bg-paper text-scalar text-xs font-semibold uppercase tracking-[0.16em] hover:bg-scalar hover:text-white transition-all cursor-pointer"
+            >
+              <span id="toggle-all-services-label">Explore all 19 verified services</span>
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="all-services-panel" class="hidden mt-8 rounded-3xl border border-ink/10 bg-paper p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-ink/8">
+              <div>
+                <h3 class="font-display text-2xl font-semibold text-ink">19 services, one connected team.</h3>
+                <p class="text-sm text-slate-ink mt-1">Complete capability index including digital, AI, software, and offline media placements.</p>
+              </div>
+              <a
+                href="https://scalartechmedia.com/services/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-semibold uppercase tracking-[0.16em] text-scalar hover:underline shrink-0"
+              >
+                Official Services Page ↗
+              </a>
+            </div>
+            <div id="all-services-directory" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 5: WHY CHOOSE SCALAR
+           ===================================================================== -->
+      <section id="why-scalar" class="py-20 sm:py-28 bg-paper">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="max-w-3xl mb-14" data-reveal>
+            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+              <span class="w-6 h-[1.5px] bg-scalar"></span>
+              <span>Why Scalar</span>
+            </span>
+            <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+              A strategic investment in your future success — not just another vendor.
+            </h2>
+            <p class="text-slate-ink text-base sm:text-lg mt-4 leading-relaxed">
+              At Scalar Tech Media, we're pioneers shaping IT and marketing solutions — combining relentless innovation with dedication to set new benchmarks of success for the brands we work with.
+            </p>
+          </div>
+
+          <div id="why-pillars" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 6: OUR WORK / CASE STUDIES
+           ===================================================================== -->
+      <section id="work" class="py-20 sm:py-28 bg-paper-alt border-y border-ink/8">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-reveal>
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+                <span class="w-6 h-[1.5px] bg-scalar"></span>
+                <span>Recent Projects</span>
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+                Work showcase — real outcomes for real brands.
+              </h2>
+            </div>
+            <a
+              href="https://scalartechmedia.com/work/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-scalar hover:text-scalar-deep transition-colors shrink-0"
+            >
+              <span>View official portfolio</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+          <div id="case-studies-grid" class="grid md:grid-cols-2 gap-7"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 7: OUR PROCESS (Prakalp-inspired scroll-progress timeline)
+           ===================================================================== -->
+      <section id="process" class="py-20 sm:py-28 bg-paper overflow-hidden">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-16" data-reveal>
+            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+              <span>Easy 4 Steps</span>
+            </span>
+            <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+              From idea to launch.
+            </h2>
+            <p class="text-slate-ink text-base sm:text-lg mt-4">
+              Our technology and marketing teams build in parallel — moving cleanly from strategy to measurable execution.
+            </p>
+          </div>
+
+          <div id="process-timeline" class="relative py-4">
+            <!-- Base track & dynamic scroll fill spine -->
+            <div class="absolute left-2 md:left-1/2 top-0 bottom-0 w-0.5 bg-ink/10 -translate-x-1/2 rounded-full" aria-hidden="true"></div>
+            <div
+              id="process-spine-fill"
+              class="process-spine-fill absolute left-2 md:left-1/2 top-0 bottom-0 w-0.5 bg-scalar -translate-x-1/2 rounded-full"
+              aria-hidden="true"
+            ></div>
+
+            <div id="process-steps" class="space-y-10 md:space-y-14"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 8: CLIENTELE
+           ===================================================================== -->
+      <section id="clientele" class="py-20 sm:py-28 bg-paper-alt border-y border-ink/8">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12" data-reveal>
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+                <span class="w-6 h-[1.5px] bg-scalar"></span>
+                <span>Our Trusted Clients</span>
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+                Trusted by 200+ brands across industries.
+              </h2>
+              <p class="text-slate-ink text-base sm:text-lg mt-3">
+                From restaurants and hospitality to real estate, logistics, and retail.
+              </p>
+            </div>
+
+            <div class="w-full md:w-72">
+              <label for="clientele-search" class="sr-only">Search verified clients</label>
+              <input
+                id="clientele-search"
+                type="search"
+                placeholder="Search verified clients..."
+                class="w-full px-4 py-3 rounded-full border border-ink/15 bg-paper text-sm text-ink placeholder:text-slate-light focus:outline-none focus:border-scalar transition-colors"
+              />
+            </div>
+          </div>
+
+          <div id="clientele-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4"></div>
+          <p id="clientele-empty" class="hidden text-center text-slate-ink py-8 text-sm">
+            No clients match that search.
+          </p>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 9: TESTIMONIALS
+           ===================================================================== -->
+      <section id="testimonials" class="py-20 sm:py-28 bg-paper">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="max-w-2xl mb-14" data-reveal>
+            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+              <span class="w-6 h-[1.5px] bg-scalar"></span>
+              <span>Happy Customers</span>
+            </span>
+            <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+              What clients say about working with Scalar.
+            </h2>
+          </div>
+
+          <div id="testimonials-grid" class="grid md:grid-cols-2 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 10: INSIGHTS / BLOG
+           ===================================================================== -->
+      <section id="insights" class="py-20 sm:py-28 bg-paper-alt border-y border-ink/8">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-reveal>
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+                <span class="w-6 h-[1.5px] bg-scalar"></span>
+                <span>From the Blog</span>
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+                Marketing, technology &amp; growth insights.
+              </h2>
+            </div>
+            <a
+              href="https://scalartechmedia.com/blog/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-scalar hover:text-scalar-deep transition-colors shrink-0"
+            >
+              <span>Visit full blog</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+          <div id="blog-grid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 11: CONTACT / LET'S TALK
+           ===================================================================== -->
+      <section id="contact" class="py-20 sm:py-28 bg-paper">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+          <div class="grid lg:grid-cols-12 gap-12 items-start">
+            <!-- Verified Contact Details -->
+            <div class="lg:col-span-5" data-reveal>
+              <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-scalar mb-4">
+                <span class="w-6 h-[1.5px] bg-scalar"></span>
+                <span>Get In Touch</span>
+              </span>
+              <h2 class="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight mb-5">
+                Let's build your brand's <span class="text-scalar italic font-medium">next chapter.</span>
+              </h2>
+              <p class="text-slate-ink text-base sm:text-lg leading-relaxed mb-10">
+                Tell us where you want to go — we typically reply within one business day and bring the tech-marketing fusion to get you there.
+              </p>
+
+              <div class="space-y-6 rounded-2xl border border-ink/10 bg-paper-alt p-7">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-scalar mb-1.5">Mumbai Office</div>
+                  <address class="not-italic text-sm text-ink leading-relaxed">
+                    Office No. 431, Kaliandas Udyog Bhavan,<br />
+                    Near Century Bhavan, Prabhadevi,<br />
+                    Mumbai - 400025
+                  </address>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4 pt-4 border-t border-ink/10">
+                  <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-scalar mb-1">Call Us</div>
+                    <a href="tel:+917208348780" class="text-sm font-semibold text-ink hover:text-scalar transition-colors">
+                      +91 72083 48780
+                    </a>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-scalar mb-1">Email Us</div>
+                    <a href="mailto:support@scalartechmedia.com" class="text-sm font-semibold text-ink hover:text-scalar transition-colors break-all">
+                      support@scalartechmedia.com
+                    </a>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-ink/10 flex flex-wrap gap-3">
+                  <a
+                    href="https://wa.me/917208348780"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-scalar text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-scalar-deep transition-colors"
+                  >
+                    WhatsApp ↗
+                  </a>
+                  <a
+                    href="https://www.instagram.com/scalar.official/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-ink/15 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-scalar hover:text-scalar transition-colors"
+                  >
+                    Instagram ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validated Inquiry Form (Transparent Frontend Demonstration) -->
+            <div class="lg:col-span-7" data-reveal="right">
+              <div class="rounded-3xl border border-ink/10 bg-paper p-7 sm:p-10 shadow-xl shadow-ink/5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-5 border-b border-ink/8">
+                  <div>
+                    <h3 class="font-display text-2xl font-semibold text-ink">Book a Strategy Call</h3>
+                    <p class="text-xs text-slate-ink mt-1">Frontend demonstration form — validates locally and prepares your direct email or WhatsApp message.</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-scalar-tint text-scalar text-[10px] font-semibold uppercase tracking-[0.16em]">
+                    No Obligation
+                  </span>
+                </div>
+
+                <form id="scalar-contact-form" novalidate class="space-y-5">
+                  <div class="grid sm:grid-cols-2 gap-5">
+                    <div>
+                      <label for="contact-name" class="block text-xs font-semibold uppercase tracking-[0.14em] text-ink mb-2">
+                        Full Name <span class="text-scalar">*</span>
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        required
+                        placeholder="Your full name"
+                        class="w-full px-4 py-3 rounded-xl border border-ink/15 bg-paper-panel text-sm text-ink placeholder:text-slate-light focus:outline-none focus:border-scalar transition-colors"
+                      />
+                      <p id="contact-name-error" class="hidden text-xs text-red-600 mt-1.5"></p>
+                    </div>
+
+                    <div>
+                      <label for="contact-email" class="block text-xs font-semibold uppercase tracking-[0.14em] text-ink mb-2">
+                        Email Address <span class="text-scalar">*</span>
+                      </label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="you@company.com"
+                        class="w-full px-4 py-3 rounded-xl border border-ink/15 bg-paper-panel text-sm text-ink placeholder:text-slate-light focus:outline-none focus:border-scalar transition-colors"
+                      />
+                      <p id="contact-email-error" class="hidden text-xs text-red-600 mt-1.5"></p>
+                    </div>
+                  </div>
+
+                  <div class="grid sm:grid-cols-2 gap-5">
+                    <div>
+                      <label for="contact-phone" class="block text-xs font-semibold uppercase tracking-[0.14em] text-ink mb-2">
+                        Phone Number
+                      </label>
+                      <input
+                        id="contact-phone"
+                        name="phone"
+                        type="tel"
+                        placeholder="+91 98XXX XXXXX"
+                        class="w-full px-4 py-3 rounded-xl border border-ink/15 bg-paper-panel text-sm text-ink placeholder:text-slate-light focus:outline-none focus:border-scalar transition-colors"
+                      />
+                      <p id="contact-phone-error" class="hidden text-xs text-red-600 mt-1.5"></p>
+                    </div>
+
+                    <div>
+                      <label for="contact-service" class="block text-xs font-semibold uppercase tracking-[0.14em] text-ink mb-2">
+                        Service You're Interested In
+                      </label>
+                      <select
+                        id="contact-service"
+                        name="service"
+                        class="w-full px-4 py-3 rounded-xl border border-ink/15 bg-paper-panel text-sm text-ink focus:outline-none focus:border-scalar transition-colors"
+                      ></select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="contact-message" class="block text-xs font-semibold uppercase tracking-[0.14em] text-ink mb-2">
+                      Tell Us About Your Project <span class="text-scalar">*</span>
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows="4"
+                      required
+                      placeholder="Share your business goals, timeline, and what you're looking to build or grow..."
+                      class="w-full px-4 py-3 rounded-xl border border-ink/15 bg-paper-panel text-sm text-ink placeholder:text-slate-light focus:outline-none focus:border-scalar transition-colors resize-y"
+                    ></textarea>
+                    <p id="contact-message-error" class="hidden text-xs text-red-600 mt-1.5"></p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="btn-shine w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-scalar text-white text-xs font-semibold uppercase tracking-[0.16em] hover:bg-scalar-deep transition-all cursor-pointer"
+                  >
+                    <span>Prepare Strategy Inquiry</span>
+                    <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </button>
+
+                  <div id="form-status-box" class="hidden" role="status" aria-live="polite"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =======================================================================
+         SECTION 12: FOOTER
+         ======================================================================= -->
+    <footer class="bg-void text-white border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/12">
+          <div class="lg:col-span-4 space-y-4">
+            <a href="#home" class="inline-block">
+              <img
+                src="/assets/scalar-logo-x_DOfTRh.png"
+                alt="Scalar Tech Media"
+                class="h-8 w-auto logo-on-dark"
+              />
+            </a>
+            <p class="text-sm text-void-mist leading-relaxed max-w-sm">
+              Technology and digital marketing agency in Mumbai — fusing 12+ years of marketing craft with modern technology to scale 200+ brands.
+            </p>
+            <p class="text-xs text-void-mist/80 leading-relaxed">
+              Office No. 431, Kaliandas Udyog Bhavan, Near Century Bhavan, Prabhadevi, Mumbai - 400025
+            </p>
+          </div>
+
+          <div class="lg:col-span-2">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-white mb-4">Company</h3>
+            <ul class="space-y-2.5 text-sm text-void-mist">
+              <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">Services</a></li>
+              <li><a href="#work" class="hover:text-white transition-colors">Case Studies</a></li>
+              <li><a href="#process" class="hover:text-white transition-colors">Our Process</a></li>
+              <li><a href="#clientele" class="hover:text-white transition-colors">Clientele</a></li>
+              <li><a href="#insights" class="hover:text-white transition-colors">Blog</a></li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-3">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-white mb-4">Core Services</h3>
+            <ul class="space-y-2.5 text-sm text-void-mist">
+              <li><a href="#services" class="hover:text-white transition-colors">Website Development</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">Application Development</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">AI Services</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">SEO</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">Branding</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">Social Media Marketing</a></li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-3">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-white mb-4">Get In Touch</h3>
+            <ul class="space-y-2.5 text-sm text-void-mist">
+              <li>
+                <a href="mailto:support@scalartechmedia.com" class="hover:text-white transition-colors">
+                  support@scalartechmedia.com
+                </a>
+              </li>
+              <li>
+                <a href="tel:+917208348780" class="hover:text-white transition-colors">
+                  +91 72083 48780
+                </a>
+              </li>
+              <li>
+                <a href="https://wa.me/917208348780" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+                  WhatsApp Strategy Desk ↗
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/scalar.official/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+                  Instagram (@scalar.official) ↗
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-void-mist">
+          <p>© 2026 Scalar Tech Media. All rights reserved.</p>
+          <div class="flex flex-wrap items-center gap-6">
+            <a href="https://scalartechmedia.com/faqs/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">FAQs</a>
+            <a href="https://scalartechmedia.com/terms-conditions/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Terms &amp; Conditions</a>
+            <a href="https://scalartechmedia.com/?page_id=3" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Case Study Detail Modal -->
+    <div
+      id="case-study-modal"
+      class="modal-backdrop fixed inset-0 z-50 bg-void/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-panel relative w-full max-w-2xl rounded-3xl bg-paper border border-ink/10 p-7 sm:p-10 shadow-2xl">
+        <button
+          id="modal-close-btn"
+          type="button"
+          class="absolute top-5 right-5 w-10 h-10 rounded-full border border-ink/12 flex items-center justify-center text-ink hover:border-scalar hover:text-scalar transition-colors cursor-pointer"
+          aria-label="Close case study details"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="modal-category" class="px-3 py-1 rounded-full bg-scalar-tint text-scalar text-[11px] font-semibold uppercase tracking-[0.16em]"></span>
+          <span id="modal-location" class="text-xs text-slate-ink"></span>
+        </div>
+
+        <h3 id="modal-title" class="font-display text-3xl sm:text-4xl font-semibold text-ink mb-2"></h3>
+        <p id="modal-outcome" class="text-xs font-semibold uppercase tracking-[0.18em] text-scalar mb-4"></p>
+        <p id="modal-summary" class="text-slate-ink text-base leading-relaxed mb-6"></p>
+
+        <div class="rounded-2xl bg-paper-alt border border-ink/8 p-5 mb-6">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-ink mb-2">Verified Client Testimonial</p>
+          <blockquote id="modal-quote" class="font-display text-lg text-ink leading-relaxed"></blockquote>
+        </div>
+
+        <div class="mb-7">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-ink mb-2.5">Scope Delivered</p>
+          <div id="modal-disciplines" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-ink/8">
+          <a
+            id="modal-official-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-xs font-semibold uppercase tracking-[0.16em] text-scalar hover:underline"
+          >
+            View on scalartechmedia.com ↗
+          </a>
+          <a
+            id="modal-cta-link"
+            href="#contact"
+            class="btn-shine inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-scalar text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-scalar-deep transition-colors"
+          >
+            Start a Similar Project
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

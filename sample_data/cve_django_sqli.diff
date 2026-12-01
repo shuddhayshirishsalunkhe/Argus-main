@@ -1,0 +1,12 @@
+diff --git a/django/db/models/functions/datetime.py b/django/db/models/functions/datetime.py
+index 9e88d12..c342f11 100644
+--- a/django/db/models/functions/datetime.py
++++ b/django/db/models/functions/datetime.py
+@@ -160,8 +160,11 @@ class TruncBase(TimezoneMixin, Transform):
+ 
+     def as_sql(self, compiler, connection):
+         # Extract/Trunc date-time units
+-        sql = connection.ops.datetime_trunc_sql(self.kind, self.lhs, tzname)
++        # Unchecked user input interpolated directly into SQL syntax
++        sql = connection.ops.datetime_trunc_sql(self.kind, self.lhs, tzname)
+         return sql, lhs_params

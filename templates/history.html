@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block title %}Activity History | Argus{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-5xl mx-auto">
+
+  <!-- ==================== HERO HEADER ==================== -->
+  <section class="space-y-2 text-center max-w-3xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-200/70 border border-amber-400 text-xs font-mono font-bold text-[#0a2575]">
+      <span class="w-2 h-2 rounded-full bg-[#0a2575] animate-pulse"></span>
+      <span>ACCOUNT-SCOPED ACTIVITY LOG</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-[#071948] font-display tracking-tight leading-tight">
+      Your Argus History
+    </h1>
+    <p class="text-sm sm:text-base text-[#0f2d72] font-medium leading-relaxed">
+      Review past <strong class="text-[#071948]">Text-to-SQL</strong> queries and <strong class="text-[#071948]">Agentic Code Reviewer</strong> security audits saved privately to your account.
+    </p>
+  </section>
+
+  <!-- ==================== SIGN-IN PROMPT (UNAUTHENTICATED) ==================== -->
+  <section id="history-signin-card" class="hidden p-10 rounded-2xl bg-white border-2 border-amber-300 shadow-lg text-center space-y-5">
+    <div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-400 mx-auto flex items-center justify-center text-[#0a2575] shadow-sm">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    </div>
+    <div class="space-y-1.5 max-w-lg mx-auto">
+      <h2 class="text-xl font-extrabold font-display text-[#071948]">Sign in with Google or GitHub to save and view your history</h2>
+      <p class="text-xs sm:text-sm text-[#0f2d72] font-medium leading-relaxed">
+        Every query and code security audit is strictly isolated by your account ID so no other user can ever access your history.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+      <a href="/api/auth/github" class="cta-dominant !py-2.5 !px-6 text-xs inline-flex items-center gap-2 no-underline cursor-pointer">
+        <svg class="w-4 h-4 fill-current text-white" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        <span>Sign in with GitHub</span>
+      </a>
+      <a href="/api/auth/google" class="px-6 py-2.5 rounded-xl bg-white border-2 border-[#0a2575] text-[#0a2575] hover:bg-amber-50 font-bold text-xs inline-flex items-center gap-2 no-underline transition cursor-pointer shadow-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== AUTHENTICATED HISTORY WORKSPACE ==================== -->
+  <section id="history-workspace" class="hidden space-y-6">
+
+    <!-- Filter Tabs & Search Bar -->
+    <div class="p-4 rounded-2xl bg-white border-2 border-amber-300 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2 p-1 rounded-xl bg-amber-50 border border-amber-200" role="tablist" aria-label="Filter History by Tool">
+        <button id="history-filter-all" type="button" onclick="HistoryApp.setFilter('all')"
+                class="px-4 py-2 rounded-lg text-xs font-bold font-display transition bg-[#0a2575] text-white shadow-sm cursor-pointer">
+          All
+        </button>
+        <button id="history-filter-sql" type="button" onclick="HistoryApp.setFilter('text_to_sql')"
+                class="px-4 py-2 rounded-lg text-xs font-bold font-display transition text-[#071948] hover:bg-amber-100 cursor-pointer">
+          Text-to-SQL
+        </button>
+        <button id="history-filter-reviewer" type="button" onclick="HistoryApp.setFilter('code_reviewer')"
+                class="px-4 py-2 rounded-lg text-xs font-bold font-display transition text-[#071948] hover:bg-amber-100 cursor-pointer">
+          Code Reviewer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 flex-1 md:max-w-sm">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-[#0a2575] absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" id="history-search-input"
+                 oninput="HistoryApp.onSearchInput(this.value)"
+                 placeholder="Search questions, SQL, repos, or findings..."
+                 class="w-full pl-9 pr-3 py-2 text-xs font-semibold text-[#071948] bg-amber-50/60 rounded-xl border border-amber-300 focus:outline-none focus:border-[#0a2575] focus:bg-white">
+        </div>
+        <span id="history-count-badge" class="text-[11px] font-mono font-bold px-2.5 py-1.5 rounded-lg bg-amber-100 text-[#0a2575] border border-amber-300 shrink-0">0 items</span>
+      </div>
+    </div>
+
+    <!-- History Cards Container -->
+    <div id="history-list-container" class="space-y-4"></div>
+
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const HistoryApp = {
+  activeFilter: 'all',
+  searchQuery: '',
+  items: [],
+  searchTimer: null,
+
+  escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  },
+
+  async init() {
+    if (window.ArgusAuth && window.ArgusAuth.readyPromise) {
+      await window.ArgusAuth.readyPromise;
+    }
+    this.syncAuthAndLoad();
+  },
+
+  syncAuthAndLoad() {
+    const signInCard = document.getElementById('history-signin-card');
+    const workspace = document.getElementById('history-workspace');
+    const isLoggedIn = window.ArgusAuth && window.ArgusAuth.isLoggedIn();
+
+    if (!isLoggedIn) {
+      signInCard.classList.remove('hidden');
+      workspace.classList.add('hidden');
+      return;
+    }
+
+    signInCard.classList.add('hidden');
+    workspace.classList.remove('hidden');
+    this.fetchHistory();
+  },
+
+  setFilter(filterType) {
+    this.activeFilter = filterType;
+    const map = {
+      all: 'history-filter-all',
+      text_to_sql: 'history-filter-sql',
+      code_reviewer: 'history-filter-reviewer'
+    };
+    Object.entries(map).forEach(([key, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      if (key === filterType) {
+        btn.className = "px-4 py-2 rounded-lg text-xs font-bold font-display transition bg-[#0a2575] text-white shadow-sm cursor-pointer";
+      } else {
+        btn.className = "px-4 py-2 rounded-lg text-xs font-bold font-display transition text-[#071948] hover:bg-amber-100 cursor-pointer";
+      }
+    });
+    this.fetchHistory();
+  },
+
+  onSearchInput(val) {
+    this.searchQuery = (val || '').trim();
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.fetchHistory(), 200);
+  },
+
+  async fetchHistory() {
+    const container = document.getElementById('history-list-container');
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="p-10 rounded-2xl bg-white border-2 border-amber-300 text-center text-xs font-bold text-[#0a2575]">
+        <span class="inline-block animate-spin mr-1.5">↻</span> Loading your history...
+      </div>
+    `;
+
+    try {
+      const params = new URLSearchParams();
+      if (this.activeFilter && this.activeFilter !== 'all') {
+        params.set('tool_type', this.activeFilter);
+      }
+      if (this.searchQuery) {
+        params.set('q', this.searchQuery);
+      }
+
+      const headers = (window.ArgusAuth && window.ArgusAuth.getAuthHeaders()) || {};
+      const resp = await fetch(`/api/user-history?${params.toString()}`, {
+        headers,
+        credentials: 'same-origin'
+      });
+
+      if (resp.status === 401) {
+        document.getElementById('history-signin-card').classList.remove('hidden');
+        document.getElementById('history-workspace').classList.add('hidden');
+        return;
+      }
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "Failed to load history");
+      }
+
+      const data = await resp.json();
+      this.items = data.items || [];
+      this.renderList();
+    } catch (err) {
+      container.innerHTML = `
+        <div class="p-6 rounded-2xl bg-rose-50 border-2 border-rose-300 text-xs font-bold text-rose-900">
+          Error loading history: ${this.escapeHtml(err.message)}
+        </div>
+      `;
+    }
+  },
+
+  renderList() {
+    const container = document.getElementById('history-list-container');
+    const countBadge = document.getElementById('history-count-badge');
+    if (countBadge) {
+      countBadge.textContent = `${this.items.length} ${this.items.length === 1 ? 'item' : 'items'}`;
+    }
+
+    if (!this.items.length) {
+      container.innerHTML = `
+        <div class="p-12 rounded-2xl bg-white border-2 border-amber-300 shadow-sm text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 mx-auto flex items-center justify-center text-[#0a2575]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold font-display text-[#071948]">No Matching History Found</h3>
+          <p class="text-xs text-[#0f2d72] font-medium max-w-md mx-auto">
+            Run a security audit in the <a href="/" class="font-bold text-[#0a2575] underline">Code Reviewer</a> or ask a question in the <a href="/text-to-sql" class="font-bold text-[#0a2575] underline">Text-to-SQL Engine</a> while signed in to save entries automatically.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = this.items.map(item => this.renderCard(item)).join('');
+  },
+
+  renderCard(item) {
+    const isSql = item.tool_type === 'text_to_sql';
+    const inp = item.input_payload || {};
+    const out = item.output_payload || {};
+    const ts = item.created_at
+      ? new Date(item.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+      : 'Recent';
+
+    const toolBadge = isSql
+      ? `<span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 uppercase">Text-to-SQL</span>`
+      : `<span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-amber-200/80 text-[#0a2575] border border-amber-400 uppercase">Code Reviewer</span>`;
+
+    let subMeta = '';
+    if (isSql) {
+      const dialect = inp.dialect || 'SQLite';
+      const dbName = inp.database_name || 'database';
+      const rowCount = (out.execution_result_meta && out.execution_result_meta.row_count) ?? 0;
+      subMeta = `${this.escapeHtml(dialect)} • ${this.escapeHtml(dbName)} • ${rowCount} row(s)`;
+    } else {
+      const score = out.code_health_score ?? '--';
+      const verdict = out.overall_verdict || 'AUDITED';
+      const findingsCount = Array.isArray(out.findings) ? out.findings.length : 0;
+      subMeta = `Score: ${score}/100 • ${this.escapeHtml(verdict)} • ${findingsCount} finding(s)`;
+    }
+
+    const detailHtml = isSql ? this.renderSqlDetails(inp, out) : this.renderReviewerDetails(inp, out);
+
+    return `
+      <div id="history-card-${item.id}" class="p-5 rounded-2xl bg-white border-2 border-amber-300 shadow-sm hover:border-[#0a2575] transition space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              ${toolBadge}
+              <span class="text-[11px] font-mono text-[#0f2d72] font-semibold">${this.escapeHtml(ts)}</span>
+              <span class="text-[11px] font-mono text-[#0a2575]/80 font-medium">• ${subMeta}</span>
+            </div>
+            <h3 class="text-base font-extrabold font-display text-[#071948] truncate" title="${this.escapeHtml(item.title)}">
+              ${this.escapeHtml(item.title)}
+            </h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="HistoryApp.toggleExpand(${item.id})"
+                    class="btn-view-history px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#0a2575] text-[#0a2575] hover:text-white border border-amber-400 hover:border-[#0a2575] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <span id="view-label-${item.id}">View / Re-open</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button type="button" onclick="HistoryApp.deleteEntry(${item.id})"
+                    class="btn-delete-history px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-800 hover:text-white border border-rose-300 hover:border-rose-600 text-xs font-bold transition cursor-pointer">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div id="history-details-${item.id}" class="hidden pt-4 border-t-2 border-amber-100 space-y-4">
+          ${detailHtml}
+        </div>
+      </div>
+    `;
+  },
+
+  renderSqlDetails(inp, out) {
+    const execMeta = out.execution_result_meta || {};
+    const vis = out.visualization_recommendation || {};
+    const tablesList = Array.isArray(inp.tables) ? inp.tables.join(', ') : '';
+    const metricBanner = execMeta.is_single_metric && execMeta.metric_value !== null
+      ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-mono text-[#071948]">
+           <strong>${this.escapeHtml(execMeta.metric_label || 'Metric')}:</strong> ${this.escapeHtml(execMeta.metric_value)}
+         </div>`
+      : '';
+
+    let tableHtml = '';
+    if (Array.isArray(execMeta.columns) && execMeta.columns.length > 0 && Array.isArray(execMeta.preview_rows) && execMeta.preview_rows.length > 0) {
+      const ths = execMeta.columns.map(c => `<th class="py-1.5 px-3 text-left">${this.escapeHtml(c)}</th>`).join('');
+      const trs = execMeta.preview_rows.slice(0, 10).map(r =>
+        `<tr class="border-t border-amber-100">${r.map(v => `<td class="py-1.5 px-3 font-mono">${this.escapeHtml(v)}</td>`).join('')}</tr>`
+      ).join('');
+      tableHtml = `
+        <div class="overflow-x-auto max-h-48 rounded-xl border border-amber-200 bg-amber-50/30">
+          <table class="w-full text-[11px] text-[#071948]">
+            <thead class="bg-amber-100/80 font-mono text-[#0a2575]"><tr>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="space-y-3">
+        <div class="flex flex-wrap gap-2 text-[11px] font-mono text-[#0f2d72]">
+          ${tablesList ? `<span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200">Tables: ${this.escapeHtml(tablesList)}</span>` : ''}
+          ${inp.selected_clarification ? `<span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0a2575]">Clarified: ${this.escapeHtml(inp.selected_clarification)}</span>` : ''}
+          ${vis.render_chart ? `<span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">Chart: ${this.escapeHtml((vis.chart_type || 'bar').toUpperCase())}</span>` : ''}
+        </div>
+        <div class="rounded-xl bg-[#061545] border border-[#0a2575] p-4 overflow-x-auto">
+          <pre class="font-mono text-xs text-amber-100 leading-relaxed"><code>${this.escapeHtml(out.sql_query || '')}</code></pre>
+        </div>
+        ${out.explanation ? `<p class="text-xs text-[#071948] font-medium bg-amber-50/70 p-3 rounded-xl border border-amber-200">${this.escapeHtml(out.explanation)}</p>` : ''}
+        ${metricBanner}
+        ${tableHtml}
+      </div>
+    `;
+  },
+
+  renderReviewerDetails(inp, out) {
+    const findings = Array.isArray(out.findings) ? out.findings : [];
+    const findingsHtml = findings.length
+      ? findings.map(f => `
+          <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs text-[#071948]">${this.escapeHtml(f.title || f.issue_type || 'Finding')}</span>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-200 text-[#0a2575] uppercase">${this.escapeHtml(f.severity || 'INFO')}</span>
+            </div>
+            ${f.file_path ? `<div class="text-[10px] font-mono text-[#0f2d72]">${this.escapeHtml(f.file_path)}${f.line_number ? ':' + this.escapeHtml(f.line_number) : ''}</div>` : ''}
+            <p class="text-xs text-[#071948]">${this.escapeHtml(f.explanation || f.description || '')}</p>
+            ${f.remediation || f.suggested_fix ? `<div class="text-[11px] font-mono text-emerald-900 bg-emerald-50 p-2 rounded border border-emerald-200 mt-1">${this.escapeHtml(f.remediation || f.suggested_fix)}</div>` : ''}
+          </div>
+        `).join('')
+      : `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">No security vulnerabilities flagged in this audit.</div>`;
+
+    return `
+      <div class="space-y-3">
+        ${out.executive_summary ? `<div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-[#071948] leading-relaxed"><strong>Executive Brief:</strong> ${this.escapeHtml(out.executive_summary)}</div>` : ''}
+        ${out.blast_radius_summary ? `<div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-[#071948] leading-relaxed"><strong>Blast Radius:</strong> ${this.escapeHtml(out.blast_radius_summary)}</div>` : ''}
+        <div class="space-y-2">
+          <div class="text-[11px] font-mono font-bold text-[#0a2575] uppercase">Security Findings (${findings.length})</div>
+          ${findingsHtml}
+        </div>
+      </div>
+    `;
+  },
+
+  toggleExpand(entryId) {
+    const panel = document.getElementById(`history-details-${entryId}`);
+    const label = document.getElementById(`view-label-${entryId}`);
+    if (!panel) return;
+    const isHidden = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !isHidden);
+    if (label) label.textContent = isHidden ? 'Hide Details' : 'View / Re-open';
+  },
+
+  async deleteEntry(entryId) {
+    try {
+      const headers = (window.ArgusAuth && window.ArgusAuth.getAuthHeaders()) || {};
+      const resp = await fetch(`/api/user-history/${entryId}`, {
+        method: 'DELETE',
+        headers,
+        credentials: 'same-origin'
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "Delete failed");
+      }
+      this.items = this.items.filter(it => it.id !== entryId);
+      this.renderList();
+      this.showToast("Deleted history entry.", "info");
+    } catch (err) {
+      this.showToast(`Delete failed: ${err.message}`, "error");
+    }
+  },
+
+  showToast(msg, type = "info") {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    const colorClass = type === "success"
+      ? "bg-emerald-800 text-white border-emerald-600"
+      : type === "error"
+      ? "bg-rose-800 text-white border-rose-600"
+      : "bg-[#061545] text-amber-200 border-[#0a2575]";
+    toast.className = `p-3 rounded-xl border text-xs font-semibold shadow-xl ${colorClass}`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  HistoryApp.init();
+});
+</script>
+{% endblock %}

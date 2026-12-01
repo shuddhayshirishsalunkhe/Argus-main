@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-scalar: #194965;
+  --color-scalar-deep: #113346;
+  --color-scalar-mid: #286588;
+  --color-scalar-tint: #eef2f4;
+
+  --color-paper: #ffffff;
+  --color-paper-alt: #f6f5f2;
+  --color-paper-panel: #fbfaf8;
+
+  --color-ink: #0d1220;
+  --color-ink-soft: #1a2136;
+  --color-slate-ink: #565f78;
+  --color-slate-light: #8891a8;
+
+  --color-void: #0b0e16;
+  --color-void-soft: #121622;
+  --color-void-mist: #9aa1b4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #194965;
+    color: #ffffff;
+  }
+}
+
+/* ==========================================================================
+   EDITORIAL MOTION & PRAKALP-INSPIRED INTERACTIVE POLISH (SCALAR PALETTE)
+   ========================================================================== */
+
+:root {
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hero kinetic entrance */
+@keyframes heroClipReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+    clip-path: inset(0 0 100% 0);
+  }
+  99% {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 -12px 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: none;
+  }
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+@keyframes orbitPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes shineSweep {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(25, 73, 101, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(25, 73, 101, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(25, 73, 101, 0);
+  }
+}
+
+.hero-stagger-1 {
+  animation: heroFadeUp 0.85s var(--ease-editorial) 0.08s both;
+}
+.hero-stagger-2 {
+  animation: heroClipReveal 1s var(--ease-editorial) 0.18s both;
+}
+.hero-stagger-3 {
+  animation: heroFadeUp 0.9s var(--ease-editorial) 0.34s both;
+}
+.hero-stagger-4 {
+  animation: heroFadeUp 0.9s var(--ease-editorial) 0.48s both;
+}
+.hero-stagger-5 {
+  animation: heroFadeUp 1s var(--ease-editorial) 0.6s both;
+}
+
+/* Scroll reveal primitives */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.75s var(--ease-editorial),
+    transform 0.75s var(--ease-editorial);
+  will-change: opacity, transform;
+}
+
+[data-reveal="left"] {
+  transform: translateX(-28px);
+}
+
+[data-reveal="right"] {
+  transform: translateX(28px);
+}
+
+[data-reveal="scale"] {
+  transform: scale(0.96) translateY(18px);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Navbar adaptive glass state */
+.site-header {
+  transition:
+    background-color 0.35s var(--ease-soft),
+    border-color 0.35s var(--ease-soft),
+    box-shadow 0.35s var(--ease-soft),
+    padding 0.35s var(--ease-soft);
+}
+
+.site-header.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(13, 18, 32, 0.08);
+  box-shadow: 0 10px 30px -20px rgba(13, 18, 32, 0.18);
+}
+
+/* Navigation link animated underline (inspired by Prakalp's hover bar) */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: #194965;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s var(--ease-editorial);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.nav-link.is-active {
+  color: #194965;
+}
+
+/* Premium button shine sweep */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.24),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-shine:hover::before {
+  animation: shineSweep 0.8s var(--ease-editorial);
+}
+
+/* Architectural spotlight & corner-tick card (Prakalp geometry adapted to Scalar) */
+.scalar-card {
+  position: relative;
+  transition:
+    transform 0.42s var(--ease-editorial),
+    border-color 0.35s var(--ease-soft),
+    box-shadow 0.42s var(--ease-editorial);
+}
+
+.scalar-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(25, 73, 101, 0.075),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-soft);
+  pointer-events: none;
+}
+
+.scalar-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(25, 73, 101, 0.32);
+  box-shadow: 0 24px 48px -24px rgba(13, 18, 32, 0.16);
+}
+
+.scalar-card:hover::before {
+  opacity: 1;
+}
+
+/* Corner ticks that illuminate on hover */
+.corner-ticks .tick {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(25, 73, 101, 0.25);
+  transition:
+    border-color 0.35s var(--ease-soft),
+    width 0.35s var(--ease-editorial),
+    height 0.35s var(--ease-editorial);
+  pointer-events: none;
+}
+
+.corner-ticks:hover .tick {
+  border-color: #194965;
+  width: 14px;
+  height: 14px;
+}
+
+/* Seamless marquee track */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Scroll-driven vertical process spine */
+.process-spine-fill {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.12s linear;
+}
+
+.process-node.is-reached {
+  background-color: #194965;
+  border-color: #eef2f4;
+  animation: pulseRing 2.2s infinite;
+}
+
+/* Subtle architectural dot grid */
+.bg-arch-grid {
+  background-image: radial-gradient(rgba(25, 73, 101, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Dark-surface logo treatment (keeps crisp official mark legible on #0B0E16) */
+.logo-on-dark {
+  filter: brightness(0) invert(1);
+}
+
+/* Mobile menu drawer transition */
+.mobile-drawer {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.35s var(--ease-editorial),
+    transform 0.35s var(--ease-editorial),
+    visibility 0.35s;
+}
+
+.mobile-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Case Study modal animation */
+.modal-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s var(--ease-soft), visibility 0.3s;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.modal-panel {
+  transform: translateY(16px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.38s var(--ease-editorial), opacity 0.3s var(--ease-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
+  .hero-stagger-5,
+  .marquee-track,
+  .process-node.is-reached {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .scalar-card,
+  .nav-link::after,
+  .btn-shine::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
